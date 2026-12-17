@@ -115,7 +115,7 @@ export function buildStandaloneSingleFileHtml(): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(BUSINESS_INFO.domain)} — Operated by ${escapeHtml(BUSINESS_INFO.owner)} | Legal Process Serving</title>
-  <meta name="description" content="${escapeHtml(BUSINESS_INFO.assumedNameDisclosure)} Professional legal process serving based in Hollis Center, Maine. Flat-rate pricing, zero mileage fees, GPS-stamped photo and body-cam proof, and same-day affidavits." />
+  <meta name="description" content="${escapeHtml(BUSINESS_INFO.assumedNameDisclosure)} Professional legal process serving based in Hollis Center, Maine. Flat-rate pricing, zero mileage fees, GPS-stamped photo proof (body-cam available by request), and same-day affidavits." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -278,8 +278,8 @@ export function buildStandaloneSingleFileHtml(): string {
         <div class="hero-grid">
           <div>
             <p class="kicker">${escapeHtml(BUSINESS_INFO.domain)} · Operated by ${escapeHtml(BUSINESS_INFO.owner)} · Hollis Center, ME 04042</p>
-            <h1>Legal Process Serving Backed by GPS &amp; Body-Cam Proof.</h1>
-            <p class="hero-lead">Direct, flat-rate civil process serving within 1 hour and 30 minutes of Hollis, Maine—covering York, Cumberland, Androscoggin, Oxford, Strafford, Rockingham, and southern Carroll counties with zero mileage fees and same-day typed affidavits.</p>
+            <h1>Legal Process Serving Backed by GPS &amp; Photo Proof.</h1>
+            <p class="hero-lead">Direct, flat-rate civil process serving within 1 hour and 30 minutes of Hollis, Maine—covering York, Cumberland, Androscoggin, Oxford, Strafford, Rockingham, and southern Carroll counties with GPS-stamped photo proof (body-cam available by request), zero mileage fees, and same-day typed affidavits.</p>
             <div class="hero-actions">
               <a href="#submit-documents" class="btn btn-primary">Submit Documents for Service</a>
               <a href="${escapeHtml(BUSINESS_INFO.phoneHref)}" class="phone-link">Call or Text ${escapeHtml(BUSINESS_INFO.phoneDisplay)}</a>
@@ -312,7 +312,7 @@ export function buildStandaloneSingleFileHtml(): string {
                 <path d="M96 36L84 68M96 36L96 68M96 36L108 68" stroke="#DFC38C" stroke-width="1.8" />
                 <path d="M81 68H111C109.5 75 103.5 78.5 96 78.5C88.5 78.5 82.5 75 81 68Z" fill="url(#html-gold)" />
               </svg>
-              <p style="font-weight:600; color:#fff; margin-top:10px;">Photo / Body Cam with GPS</p>
+              <p style="font-weight:600; color:#fff; margin-top:10px;">GPS with Photo Proof · Body-Cam by Request</p>
               <p style="font-size:0.84rem; color:#BAE6FD; margin-top:4px;">No Mileage Fees · Flat Rate Anywhere in Service Area</p>
             </div>
             <div style="text-align:center; font-size:0.9rem; color:#E2E8F0; border-top:1px solid rgba(125,211,252,0.18); padding-top:14px;" class="mono">

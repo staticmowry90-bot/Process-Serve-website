@@ -53,12 +53,12 @@ export const NAV_LINKS = [
 ] as const;
 
 export const BUSINESS_INFO = {
-  brandName: 'Southern Maine Process Serving',
-  domain: 'SouthernMaineProcessServing.com',
+  brandName: 'Southern Maine Process Serve',
+  domain: 'SouthernMaineProcessServe.com',
   owner: 'Christopher Mowry',
   title: 'Legal Process Server',
   assumedNameDisclosure:
-    'SouthernMaineProcessServing.com is operated by Christopher Mowry.',
+    'SouthernMaineProcessServe.com is operated by Christopher Mowry.',
   callScreeningShort:
     'Note: Incoming phone calls may be answered by an AI assistant to screen out spam and scam calls—please state your name and service request.',
   callScreeningFull:
@@ -93,9 +93,9 @@ export const KEY_METRICS = [
     detail: '3 attempts within 5 days, no mileage fees',
   },
   {
-    value: 'GPS + Cam',
+    value: 'GPS + Photo',
     label: 'Verified Attempts',
-    detail: 'Photo & body-cam documentation on every serve',
+    detail: 'GPS & photo proof on every serve; body-cam by request',
   },
   {
     value: '0 Fees',
@@ -106,7 +106,7 @@ export const KEY_METRICS = [
 
 export const EVERY_SERVICE_INCLUDES = [
   'GPS-stamped attempt log with exact date, time, and coordinates',
-  'Photo and body-cam documentation to substantiate every service attempt',
+  'Time-stamped photo documentation on every attempt (body-cam available by request)',
   'Typed Return of Service / Affidavit emailed the same day',
   'Real-time text or email status updates after each attempt',
   'Notarized affidavit provided whenever required by the issuing court',
@@ -123,7 +123,7 @@ export const WHY_FIRMS_SWITCH = [
     number: '02.',
     title: 'Documentation That Defeats Evasion Claims',
     detail:
-      'Every attempt is backed by GPS coordinates, time-stamped photography, and body-cam records so opposing counsel cannot credibly challenge service in court.',
+      'Every attempt is backed by GPS coordinates and time-stamped photography—with body-cam recording available by request—so opposing counsel cannot credibly challenge service in court.',
   },
   {
     number: '03.',
@@ -163,7 +163,7 @@ export const SERVICE_TIERS: ServiceTier[] = [
       'Reliable multi-window service across morning, afternoon, and evening hours with zero mileage surcharges anywhere in our coverage area.',
     deliverables: [
       '3 attempts over up to 5 days',
-      'GPS-stamped log + photo/body-cam proof',
+      'GPS-stamped log + photo proof (body-cam by request)',
       'Typed affidavit emailed same day',
       'Text or email update after every attempt',
     ],
@@ -179,7 +179,7 @@ export const SERVICE_TIERS: ServiceTier[] = [
       'Expedited routing for approaching hearing dates, statutory deadlines, and time-sensitive witness subpoenas.',
     deliverables: [
       'Priority first attempt within 24–48 hours',
-      'GPS-stamped log + photo/body-cam proof',
+      'GPS-stamped log + photo proof (body-cam by request)',
       'Same-day typed affidavit return on completion',
       'Direct status alerts to attorney or paralegal',
     ],
@@ -195,7 +195,7 @@ export const SERVICE_TIERS: ServiceTier[] = [
       'Dedicated urgent deployment for emergency motions, immediate court deadlines, and short-notice appearances.',
     deliverables: [
       'Immediate same-day field dispatch',
-      'GPS-stamped log + photo/body-cam proof',
+      'GPS-stamped log + photo proof (body-cam by request)',
       'Expedited affidavit delivery upon completion',
       'Notarization coordinated if required',
     ],
@@ -548,7 +548,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'body-cam-gps',
     question: 'What proof is captured to prevent claims of improper service or evasion?',
     answer:
-      'Every field attempt includes GPS coordinate stamping, date/time verification, photo documentation, and body-cam capability. After each attempt, you also receive a direct text or email update detailing who was contacted or what was observed on site.',
+      'Every field attempt includes GPS coordinate stamping, date/time verification, and photo documentation, with body-cam recording available by request. After each attempt, you also receive a direct text or email update detailing who was contacted or what was observed on site.',
   },
   {
     id: 'how-to-submit',

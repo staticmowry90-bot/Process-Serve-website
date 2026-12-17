@@ -28,8 +28,8 @@ export function Footer() {
             </p>
             <p className="mt-2 text-sm text-slate-400 max-w-sm leading-relaxed">
               Professional legal process serving based in {BUSINESS_INFO.baseLocation}.
-              GPS-stamped photo and body-cam documentation with zero mileage fees within
-              1 hour 30 minutes of Hollis, Maine.
+              GPS-stamped photo documentation (body-cam available by request) with zero
+              mileage fees within 1 hour 30 minutes of Hollis, Maine.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm tabular-nums">
               <a

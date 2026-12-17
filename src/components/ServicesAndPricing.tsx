@@ -174,8 +174,9 @@ export function ServicesAndPricing({
               </h2>
             </div>
             <p className="text-sm text-slate-300 max-w-sm lg:text-right">
-              All flat rates include GPS-stamped attempt logs, photo and body-cam
-              documentation, text/email updates, and same-day emailed Return of Service.
+              All flat rates include GPS-stamped attempt logs, photo documentation (body-cam
+              available by request), text/email updates, and same-day emailed Return of
+              Service.
             </p>
           </div>
 
