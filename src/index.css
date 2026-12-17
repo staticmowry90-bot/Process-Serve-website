@@ -4,14 +4,6 @@
   --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --color-obsidian-950: #030812;
-  --color-obsidian-900: #040B16;
-  --color-navy-900: #08182E;
-  --color-navy-800: #0D2545;
-  --color-cyan-glow: #38BDF8;
-  --color-amber-node: #F59E0B;
-  --color-brass-light: #DFC38C;
 }
 
 @layer base {
@@ -112,10 +104,6 @@
   box-shadow:
     0 0 0 3px rgba(56, 189, 248, 0.16),
     inset 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.gloss-divider {
-  border-color: rgba(148, 163, 184, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {

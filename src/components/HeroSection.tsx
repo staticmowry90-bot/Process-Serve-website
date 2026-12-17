@@ -14,26 +14,26 @@ export function HeroSection() {
     >
       <NetworkBackdrop variant="hero" />
 
-      <div className="relative z-10 max-w-[1200px] mx-auto px-6 pt-12 pb-14 lg:pt-16 lg:pb-20">
+      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-10 pb-12 sm:pt-12 sm:pb-14 lg:pt-16 lg:pb-20">
         {/* 2-Column Balanced Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
           {/* Left Column: Core Proposition */}
           <div className="lg:col-span-6 flex flex-col justify-between">
             <div>
               {/* Quiet unboxed metadata kicker with Maine assumed-name attribution */}
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium text-[#DFC38C] tracking-wide mb-5">
-                <span>{BUSINESS_INFO.domain}</span>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-medium text-[#DFC38C] tracking-wide mb-4 sm:mb-5">
+                <span className="break-all sm:break-normal">{BUSINESS_INFO.domain}</span>
                 <span aria-hidden="true" className="text-sky-400/50">·</span>
                 <span>Operated by {BUSINESS_INFO.owner}</span>
                 <span aria-hidden="true" className="text-sky-400/50">·</span>
                 <span>Hollis Center, ME 04042</span>
               </div>
 
-              <h1 className="font-serif text-[clamp(2.25rem,4vw,3.45rem)] leading-[1.1] font-bold tracking-tight text-white mb-6 max-w-2xl drop-shadow-[0_4px_24px_rgba(14,165,233,0.18)]">
+              <h1 className="font-serif text-[clamp(2rem,7vw,3.45rem)] leading-[1.1] font-bold tracking-tight text-white mb-5 sm:mb-6 max-w-2xl drop-shadow-[0_4px_24px_rgba(14,165,233,0.18)]">
                 Legal Process Serving Backed by GPS &amp; Body-Cam Proof.
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8 tracking-[0.005em]">
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-7 sm:mb-8 tracking-[0.005em]">
                 Direct, flat-rate civil process serving within 1 hour and 30 minutes of
                 Hollis, Maine—covering York, Cumberland, Androscoggin, Oxford, Strafford,
                 Rockingham, and southern Carroll counties with zero mileage fees and
@@ -41,10 +41,10 @@ export function HeroSection() {
               </p>
 
               {/* Single Dominant Primary CTA + Quiet Secondary Phone Link */}
-              <div className="flex flex-wrap items-center gap-5">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5 sm:gap-5">
                 <a
                   href="#submit-documents"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
                 >
                   <span>Submit Documents for Service</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -52,7 +52,7 @@ export function HeroSection() {
 
                 <a
                   href={BUSINESS_INFO.phoneHref}
-                  className="inline-flex items-center gap-2 py-2 text-sm sm:text-base font-semibold text-sky-200 hover:text-white transition-colors whitespace-nowrap shrink-0 tabular-nums"
+                  className="inline-flex items-center justify-center sm:justify-start gap-2 py-2.5 sm:py-2 text-sm sm:text-base font-semibold text-sky-200 hover:text-white transition-colors whitespace-nowrap shrink-0 tabular-nums"
                 >
                   <Phone className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
                   <span>Call or Text {BUSINESS_INFO.phoneDisplay}</span>
@@ -60,8 +60,7 @@ export function HeroSection() {
               </div>
 
               <p className="mt-3 text-xs text-slate-400 max-w-xl leading-relaxed">
-                Note: Incoming phone calls may be answered by an AI assistant to screen out
-                spam and scam calls—please state your name and service request.
+                {BUSINESS_INFO.callScreeningShort}
               </p>
             </div>
 
@@ -90,7 +89,7 @@ export function HeroSection() {
 
           {/* Right Column: Clean Unobstructed Glossy Scales of Justice Visual */}
           <div className="lg:col-span-6 gloss-surface rounded-xl overflow-hidden flex flex-col">
-            <div className="relative flex-1 min-h-[320px] lg:min-h-[380px] bg-[#030A15]">
+            <div className="relative flex-1 min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] bg-[#030A15]">
               {!scalesImgError ? (
                 <>
                   <img
@@ -104,9 +103,9 @@ export function HeroSection() {
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-[#030A15]/92 via-[#030A15]/15 to-transparent"
                   />
-                  <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between gap-4">
-                    <div>
-                      <p className="font-serif text-lg sm:text-xl font-bold text-white">
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 flex items-end justify-between gap-3 sm:gap-4">
+                    <div className="min-w-0">
+                      <p className="font-serif text-base sm:text-xl font-bold text-white break-all sm:break-normal">
                         {BUSINESS_INFO.domain}
                       </p>
                       <p className="text-xs sm:text-sm font-medium text-[#DFC38C] mt-0.5">
@@ -116,13 +115,13 @@ export function HeroSection() {
                         GPS-Stamped Logs · Photo &amp; Body-Cam Verification · Same-Day Affidavits
                       </p>
                     </div>
-                    <ScalesEmblem className="w-9 h-9 shrink-0 drop-shadow-[0_2px_10px_rgba(223,195,140,0.45)]" />
+                    <ScalesEmblem className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 drop-shadow-[0_2px_10px_rgba(223,195,140,0.45)]" />
                   </div>
                 </>
               ) : (
-                <div className="w-full h-full p-10 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#071D38] to-[#040B16]">
+                <div className="w-full h-full p-8 sm:p-10 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#071D38] to-[#040B16]">
                   <ScalesEmblem className="w-20 h-20 mb-4" />
-                  <p className="font-serif text-xl font-bold text-[#DFC38C]">
+                  <p className="font-serif text-lg sm:text-xl font-bold text-[#DFC38C] break-all">
                     {BUSINESS_INFO.domain}
                   </p>
                   <p className="mt-1 text-sm font-medium text-white">
@@ -138,7 +137,7 @@ export function HeroSection() {
         </div>
 
         {/* Full-Width 4-Column Glossy Proof Strip below hero split */}
-        <div className="mt-12 gloss-surface rounded-xl px-7 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="mt-10 sm:mt-12 gloss-surface rounded-xl px-5 py-5 sm:px-7 sm:py-6 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8">
           {KEY_METRICS.map((metric) => (
             <div key={metric.label}>
               <p className="font-serif text-2xl sm:text-3xl font-bold text-white tabular-nums">

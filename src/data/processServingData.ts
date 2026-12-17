@@ -44,6 +44,14 @@ export interface ClientReview {
   userSubmitted?: boolean;
 }
 
+export const NAV_LINKS = [
+  { label: 'Services', footerLabel: 'Services & Proof', href: '#services' },
+  { label: 'Turnaround', footerLabel: 'Turnaround & Flat Rates', href: '#turnaround' },
+  { label: 'Coverage', footerLabel: 'Maine & NH Coverage', href: '#coverage' },
+  { label: 'FAQ', footerLabel: 'FAQ', href: '#faq' },
+  { label: 'Reviews', footerLabel: 'Client Reviews', href: '#reviews' },
+] as const;
+
 export const BUSINESS_INFO = {
   brandName: 'Southern Maine Process Serving',
   domain: 'SouthernMaineProcessServing.com',
@@ -51,6 +59,10 @@ export const BUSINESS_INFO = {
   title: 'Legal Process Server',
   assumedNameDisclosure:
     'SouthernMaineProcessServing.com is operated by Christopher Mowry.',
+  callScreeningShort:
+    'Note: Incoming phone calls may be answered by an AI assistant to screen out spam and scam calls—please state your name and service request.',
+  callScreeningFull:
+    'Call Screening Notice: Incoming phone calls may be answered by an automated AI assistant to filter out spam and scam calls. Simply state your name and process serving inquiry to be connected or receive a prompt callback.',
   regionSummary: 'Southern Maine & Seacoast New Hampshire',
   baseLocation: 'Hollis Center, ME 04042',
   radiusSummary: 'Within 1 Hour 30 Minutes of Hollis, ME',

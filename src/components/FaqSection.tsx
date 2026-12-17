@@ -14,7 +14,7 @@ export function FaqSection() {
       id="faq"
       className="py-16 lg:py-24 bg-[#061224] border-b border-sky-300/15"
     >
-      <div className="max-w-[1200px] mx-auto px-6">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left column header */}
           <div className="lg:col-span-4 space-y-6">

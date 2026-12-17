@@ -4,6 +4,8 @@ import {
   DOCUMENTS_SERVED,
   EVERY_SERVICE_INCLUDES,
   FAQ_ITEMS,
+  KEY_METRICS,
+  NAV_LINKS,
   SERVICE_TIERS,
   WHY_FIRMS_SWITCH,
 } from '../data/processServingData';
@@ -216,9 +218,25 @@ export function buildStandaloneSingleFileHtml(): string {
     .alert-ok { background: rgba(6,78,59,0.45); border: 1px solid rgba(52,211,153,0.4); color: #D1FAE5; }
     footer { background: #030812; color: var(--dim); padding: 44px 0; font-size: 0.875rem; border-top: 1px solid var(--glass-border); }
     .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
+    .mobile-menu-btn { display: none; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 6px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.06); color: #fff; font-size: 1.25rem; cursor: pointer; }
+    .mobile-nav { display: none; background: rgba(6, 19, 38, 0.97); border-bottom: 1px solid var(--glass-border); padding: 12px 16px 18px; }
+    .mobile-nav.open { display: flex; flex-direction: column; gap: 4px; }
+    .mobile-nav a { padding: 10px 4px; text-decoration: none; border-bottom: 1px solid rgba(125,211,252,0.12); font-weight: 600; color: #F1F5F9; }
     @media (max-width: 900px) {
-      .nav-links { display: none; }
+      .nav-links, .nav-desktop-cta { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
       .hero-grid, .two-col, .tier-grid, .county-grid, .metrics-strip, .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      section { padding: 48px 0; }
+      .nav-inner { gap: 12px; }
+      .brand { font-size: 0.98rem; min-width: 0; overflow: hidden; }
+      .brand span { overflow: hidden; text-overflow: ellipsis; }
+      .card, .credential-card, .tier-card, .lookup-bar { padding: 20px; }
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); gap: 18px; padding: 20px; }
+      .hero-actions .btn, .lookup-input { width: 100%; }
+      input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea { font-size: 16px; }
     }
   </style>
 </head>
@@ -230,14 +248,15 @@ export function buildStandaloneSingleFileHtml(): string {
         <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:0.7rem;font-weight:500;color:var(--gold);">Operated by ${escapeHtml(BUSINESS_INFO.owner)}</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#services">Services</a>
-        <a href="#turnaround">Turnaround</a>
-        <a href="#coverage">Coverage</a>
-        <a href="#faq">FAQ</a>
-        <a href="#reviews">Reviews</a>
+        ${NAV_LINKS.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('')}
       </nav>
-      <a href="#submit-documents" class="btn btn-primary">Submit Documents</a>
+      <a href="#submit-documents" class="btn btn-primary nav-desktop-cta">Submit Documents</a>
+      <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-expanded="false" aria-label="Toggle menu">&#9776;</button>
     </div>
+    <nav id="mobileNav" class="mobile-nav" aria-label="Mobile navigation">
+      ${NAV_LINKS.map((l) => `<a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('')}
+      <a href="#submit-documents" class="btn btn-primary" style="margin-top:10px; border-bottom:0;">Submit Documents</a>
+    </nav>
   </header>
 
   <main id="top">
@@ -265,7 +284,7 @@ export function buildStandaloneSingleFileHtml(): string {
               <a href="#submit-documents" class="btn btn-primary">Submit Documents for Service</a>
               <a href="${escapeHtml(BUSINESS_INFO.phoneHref)}" class="phone-link">Call or Text ${escapeHtml(BUSINESS_INFO.phoneDisplay)}</a>
             </div>
-            <p style="margin-top:12px; font-size:0.78rem; color:var(--dim);">Note: Incoming phone calls may be answered by an AI assistant to screen out spam and scam calls—please state your name and service request.</p>
+            <p style="margin-top:12px; font-size:0.78rem; color:var(--dim);">${escapeHtml(BUSINESS_INFO.callScreeningShort)}</p>
           </div>
           <div class="credential-card" style="background:radial-gradient(circle at 50% 42%, rgba(14,165,233,0.34) 0%, rgba(5,20,42,0.88) 54%, #030A15 100%);">
             <div>
@@ -304,10 +323,10 @@ export function buildStandaloneSingleFileHtml(): string {
         </div>
 
         <div class="metrics-strip">
-          <div><div class="metric-val">Same-Day</div><div class="metric-lbl">Affidavit Return</div><p class="muted">Typed proof emailed the same day</p></div>
-          <div><div class="metric-val">$100 Flat</div><div class="metric-lbl">Standard Service</div><p class="muted">3 attempts, 5 days, no mileage</p></div>
-          <div><div class="metric-val">GPS + Cam</div><div class="metric-lbl">Verified Attempts</div><p class="muted">Photo &amp; body-cam documentation</p></div>
-          <div><div class="metric-val">0 Fees</div><div class="metric-lbl">Zero Mileage Add-Ons</div><p class="muted">Flat rate in 1 hr 30 min area</p></div>
+          ${KEY_METRICS.map(
+            (m) =>
+              `<div><div class="metric-val">${escapeHtml(m.value)}</div><div class="metric-lbl">${escapeHtml(m.label)}</div><p class="muted">${escapeHtml(m.detail)}</p></div>`
+          ).join('')}
         </div>
       </div>
     </section>
@@ -423,9 +442,7 @@ export function buildStandaloneSingleFileHtml(): string {
             <div>
               <label for="revService">Service Used</label>
               <select id="revService">
-                <option value="Standard Service">Standard Service</option>
-                <option value="Rush Service">Rush Service</option>
-                <option value="Same-Day / Emergency">Same-Day / Emergency</option>
+                ${SERVICE_TIERS.map((t) => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('')}
               </select>
             </div>
             <div class="full">
@@ -453,7 +470,7 @@ export function buildStandaloneSingleFileHtml(): string {
               <p><strong>Website:</strong> <span class="gold-text">${escapeHtml(BUSINESS_INFO.domain)}</span></p>
               <p style="margin-top:4px; font-size:0.82rem; color:var(--muted);">${escapeHtml(BUSINESS_INFO.assumedNameDisclosure)}</p>
               <p style="margin-top:12px;"><strong>Phone / Text:</strong> <a class="mono cyan-text" href="${escapeHtml(BUSINESS_INFO.phoneHref)}">${escapeHtml(BUSINESS_INFO.phoneDisplay)}</a></p>
-              <p style="margin-top:8px; font-size:0.8rem; color:var(--dim);">Call Screening Notice: Incoming phone calls may be answered by an AI assistant to filter out spam and scam calls. State your name and service inquiry to connect or receive a prompt callback.</p>
+              <p style="margin-top:8px; font-size:0.8rem; color:var(--dim);">${escapeHtml(BUSINESS_INFO.callScreeningFull)}</p>
               <p style="margin-top:12px;"><strong>Email:</strong> <a class="cyan-text" href="${escapeHtml(BUSINESS_INFO.emailHref)}">${escapeHtml(BUSINESS_INFO.email)}</a></p>
               <p style="margin-top:10px;"><strong>Location:</strong> ${escapeHtml(BUSINESS_INFO.baseLocation)}</p>
             </div>
@@ -485,9 +502,10 @@ export function buildStandaloneSingleFileHtml(): string {
                 <div class="full">
                   <label for="serviceTier">Service Turnaround *</label>
                   <select id="serviceTier" name="serviceTier">
-                    <option value="standard">Standard Service (3 attempts, 5 days) — $100 Flat</option>
-                    <option value="rush">Rush Service (24–48 hrs) — $150 Flat</option>
-                    <option value="same-day">Same-Day / Emergency — $200 Flat</option>
+                    ${SERVICE_TIERS.map(
+                      (t) =>
+                        `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${escapeHtml(t.turnaround)}) — ${escapeHtml(t.priceLabel)}</option>`
+                    ).join('')}
                   </select>
                 </div>
                 <div>
@@ -551,6 +569,23 @@ export function buildStandaloneSingleFileHtml(): string {
 
   <script>
     (function () {
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileNav = document.getElementById('mobileNav');
+      if (mobileMenuBtn && mobileNav) {
+        mobileMenuBtn.addEventListener('click', function () {
+          const isOpen = mobileNav.classList.toggle('open');
+          mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+          mobileMenuBtn.innerHTML = isOpen ? '&times;' : '&#9776;';
+        });
+        mobileNav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileNav.classList.remove('open');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            mobileMenuBtn.innerHTML = '&#9776;';
+          });
+        });
+      }
+
       const COUNTIES = ${coverageJson};
 
       function esc(str) {

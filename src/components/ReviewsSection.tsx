@@ -23,6 +23,22 @@ const RATING_LABELS: Record<number, string> = {
   5: '5 out of 5 — Excellent',
 };
 
+function StarRow({ count, label }: { count: number; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-0.5 text-[#FBBF24]" aria-label={label}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          className={`w-4 h-4 ${
+            n <= count ? 'fill-[#FBBF24] text-[#FBBF24]' : 'text-slate-600'
+          }`}
+          aria-hidden="true"
+        />
+      ))}
+    </span>
+  );
+}
+
 function loadStoredReviews(): ClientReview[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -66,12 +82,9 @@ function loadStoredReviews(): ClientReview[] {
 }
 
 export function ReviewsSection() {
-  const [websiteReviews, setWebsiteReviews] = useState<ClientReview[]>(() =>
-    loadStoredReviews()
-  );
+  const [websiteReviews, setWebsiteReviews] = useState<ClientReview[]>(loadStoredReviews);
   const [showForm, setShowForm] = useState(false);
 
-  // Review submission form state
   const [author, setAuthor] = useState('');
   const [roleOrLocation, setRoleOrLocation] = useState('');
   const [serviceUsed, setServiceUsed] = useState<string>(SERVICE_TIERS[0].name);
@@ -119,10 +132,7 @@ export function ReviewsSection() {
       rating,
       serviceUsed,
       source: 'Website',
-      dateLabel: new Date().toLocaleDateString('en-US', {
-        month: 'long',
-        year: 'numeric',
-      }),
+      dateLabel: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
       comment: trimmedComment,
       userSubmitted: true,
     };
@@ -135,10 +145,6 @@ export function ReviewsSection() {
     setComment('');
     setShowForm(false);
     setSubmittedNotice('Thank you—your review has been posted below.');
-  };
-
-  const handleDeleteUserReview = (id: string) => {
-    setWebsiteReviews((prev) => prev.filter((r) => r.id !== id));
   };
 
   const displayedRating = hoverRating ?? rating;
@@ -157,9 +163,8 @@ export function ReviewsSection() {
         }}
       />
 
-      <div className="relative z-10 max-w-[1200px] mx-auto px-6">
-        {/* Top Row: Heading + Real Rating (only when reviews exist) + Actions */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
+      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-10">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-[#DFC38C] tracking-wide mb-2">
               Client Feedback · Google Listing &amp; Direct Reviews
@@ -173,25 +178,10 @@ export function ReviewsSection() {
                   <span className="font-serif text-2xl font-bold text-white tabular-nums">
                     {averageRating}
                   </span>
-                  <span
-                    className="inline-flex items-center gap-0.5 text-[#FBBF24]"
-                    aria-label={`Average website rating ${averageRating} out of 5 stars`}
-                  >
-                    {[1, 2, 3, 4, 5].map((n) => {
-                      const filled = n <= Math.round(Number(averageRating));
-                      return (
-                        <Star
-                          key={n}
-                          className={`w-4 h-4 ${
-                            filled
-                              ? 'fill-[#FBBF24] text-[#FBBF24]'
-                              : 'text-slate-600'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      );
-                    })}
-                  </span>
+                  <StarRow
+                    count={Math.round(Number(averageRating))}
+                    label={`Average website rating ${averageRating} out of 5 stars`}
+                  />
                 </div>
                 <span aria-hidden="true" className="text-sky-400/40">·</span>
                 <span className="tabular-nums">
@@ -207,8 +197,7 @@ export function ReviewsSection() {
             )}
           </div>
 
-          {/* Actions: Leave a Website Review + Google Listing Review */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => {
@@ -217,7 +206,7 @@ export function ReviewsSection() {
                 setSubmittedNotice(null);
               }}
               aria-expanded={showForm}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap"
             >
               <MessageSquarePlus className="w-4 h-4" aria-hidden="true" />
               <span>{showForm ? 'Close Review Form' : 'Leave a Review Here'}</span>
@@ -227,7 +216,7 @@ export function ReviewsSection() {
               href={BUSINESS_INFO.googleReviewSearchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
             >
               <span>View / Review on Google</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#DFC38C]" aria-hidden="true" />
@@ -235,7 +224,6 @@ export function ReviewsSection() {
           </div>
         </div>
 
-        {/* Success confirmation banner */}
         {submittedNotice && (
           <div
             role="status"
@@ -247,12 +235,11 @@ export function ReviewsSection() {
           </div>
         )}
 
-        {/* Inline Website Review Submission Form */}
         {showForm && (
           <div className="mb-10 gloss-surface-featured rounded-xl p-6 sm:p-8">
             <div className="pb-5 border-b border-sky-300/20">
               <h3 className="font-serif text-xl font-bold text-white">
-                Leave a Client Review for Christopher Mowry
+                Leave a Client Review for {BUSINESS_INFO.owner}
               </h3>
               <p className="mt-1 text-sm text-slate-300">
                 Share real feedback on communication, turnaround speed, or court-ready
@@ -271,7 +258,6 @@ export function ReviewsSection() {
             )}
 
             <form onSubmit={handleSubmitReview} noValidate className="mt-6 space-y-5">
-              {/* Interactive Star Rating Selector */}
               <div>
                 <span className="block text-sm font-medium text-slate-200 mb-2">
                   Overall Rating <span className="text-rose-400">*</span>
@@ -282,30 +268,27 @@ export function ReviewsSection() {
                     aria-label="Star rating"
                     className="inline-flex items-center gap-1"
                   >
-                    {[1, 2, 3, 4, 5].map((starValue) => {
-                      const active = starValue <= displayedRating;
-                      return (
-                        <button
-                          key={starValue}
-                          type="button"
-                          role="radio"
-                          aria-checked={rating === starValue}
-                          aria-label={RATING_LABELS[starValue]}
-                          onClick={() => setRating(starValue)}
-                          onMouseEnter={() => setHoverRating(starValue)}
-                          onMouseLeave={() => setHoverRating(null)}
-                          className="p-1.5 rounded focus-visible:outline-2 focus-visible:outline-sky-400 transition-transform hover:scale-110"
-                        >
-                          <Star
-                            className={`w-6 h-6 transition-colors ${
-                              active
-                                ? 'fill-[#FBBF24] text-[#FBBF24]'
-                                : 'text-slate-500'
-                            }`}
-                          />
-                        </button>
-                      );
-                    })}
+                    {[1, 2, 3, 4, 5].map((starValue) => (
+                      <button
+                        key={starValue}
+                        type="button"
+                        role="radio"
+                        aria-checked={rating === starValue}
+                        aria-label={RATING_LABELS[starValue]}
+                        onClick={() => setRating(starValue)}
+                        onMouseEnter={() => setHoverRating(starValue)}
+                        onMouseLeave={() => setHoverRating(null)}
+                        className="p-1.5 rounded focus-visible:outline-2 focus-visible:outline-sky-400 transition-transform hover:scale-110"
+                      >
+                        <Star
+                          className={`w-6 h-6 transition-colors ${
+                            starValue <= displayedRating
+                              ? 'fill-[#FBBF24] text-[#FBBF24]'
+                              : 'text-slate-500'
+                          }`}
+                        />
+                      </button>
+                    ))}
                   </div>
                   <span className="text-xs font-medium text-[#DFC38C] tabular-nums">
                     {RATING_LABELS[displayedRating]}
@@ -315,10 +298,7 @@ export function ReviewsSection() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div>
-                  <label
-                    htmlFor="review-author"
-                    className="block text-sm font-medium text-slate-200 mb-1.5"
-                  >
+                  <label htmlFor="review-author" className="block text-sm font-medium text-slate-200 mb-1.5">
                     Your Name <span className="text-rose-400">*</span>
                   </label>
                   <input
@@ -328,15 +308,12 @@ export function ReviewsSection() {
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
                     placeholder="Your name"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-md gloss-input"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-md gloss-input"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="review-role"
-                    className="block text-sm font-medium text-slate-200 mb-1.5"
-                  >
+                  <label htmlFor="review-role" className="block text-sm font-medium text-slate-200 mb-1.5">
                     Firm, Role, or Town{' '}
                     <span className="text-slate-400 font-normal">(Optional)</span>
                   </label>
@@ -346,22 +323,19 @@ export function ReviewsSection() {
                     value={roleOrLocation}
                     onChange={(e) => setRoleOrLocation(e.target.value)}
                     placeholder="e.g. Paralegal · Saco, ME"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-md gloss-input"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-md gloss-input"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="review-service"
-                    className="block text-sm font-medium text-slate-200 mb-1.5"
-                  >
+                  <label htmlFor="review-service" className="block text-sm font-medium text-slate-200 mb-1.5">
                     Service Used
                   </label>
                   <select
                     id="review-service"
                     value={serviceUsed}
                     onChange={(e) => setServiceUsed(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-md gloss-input"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-md gloss-input"
                   >
                     {SERVICE_TIERS.map((t) => (
                       <option key={t.id} value={t.name} className="bg-[#08162B] text-white">
@@ -373,10 +347,7 @@ export function ReviewsSection() {
               </div>
 
               <div>
-                <label
-                  htmlFor="review-comment"
-                  className="block text-sm font-medium text-slate-200 mb-1.5"
-                >
+                <label htmlFor="review-comment" className="block text-sm font-medium text-slate-200 mb-1.5">
                   Your Review <span className="text-rose-400">*</span>
                 </label>
                 <textarea
@@ -386,7 +357,7 @@ export function ReviewsSection() {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Share how turnaround speed, communication, or proof of service went..."
-                  className="w-full px-3.5 py-2.5 text-sm rounded-md gloss-input"
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-md gloss-input"
                 />
               </div>
 
@@ -409,9 +380,7 @@ export function ReviewsSection() {
           </div>
         )}
 
-        {/* Genuine Reviews Display: Google Listing Card + User-Submitted Website Reviews */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Google Business Profile Card */}
           <div className="lg:col-span-5 gloss-surface rounded-xl p-6 sm:p-7 flex flex-col justify-between">
             <div>
               <p className="text-xs font-semibold text-[#DFC38C] mb-2">
@@ -440,7 +409,6 @@ export function ReviewsSection() {
             </div>
           </div>
 
-          {/* Real Website Reviews Column */}
           <div className="lg:col-span-7 flex flex-col gap-5">
             {websiteReviews.length === 0 ? (
               <div className="flex-1 gloss-surface rounded-xl p-7 sm:p-8 flex flex-col justify-center">
@@ -471,23 +439,10 @@ export function ReviewsSection() {
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                      <div
-                        className="inline-flex items-center gap-0.5 text-[#FBBF24]"
-                        aria-label={`${review.rating} out of 5 stars`}
-                      >
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <Star
-                            key={n}
-                            className={`w-4 h-4 ${
-                              n <= review.rating
-                                ? 'fill-[#FBBF24] text-[#FBBF24]'
-                                : 'text-slate-600'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        ))}
-                      </div>
-
+                      <StarRow
+                        count={review.rating}
+                        label={`${review.rating} out of 5 stars`}
+                      />
                       <div className="flex items-center gap-2 text-xs text-slate-300">
                         <span className="font-medium text-sky-300">{review.source}</span>
                         <span aria-hidden="true" className="text-slate-600">·</span>
@@ -495,11 +450,15 @@ export function ReviewsSection() {
                         {review.userSubmitted && (
                           <button
                             type="button"
-                            onClick={() => handleDeleteUserReview(review.id)}
+                            onClick={() =>
+                              setWebsiteReviews((prev) =>
+                                prev.filter((r) => r.id !== review.id)
+                              )
+                            }
                             aria-label={`Remove review from ${review.author}`}
-                            className="ml-1 p-1 text-slate-400 hover:text-rose-300 transition-colors"
+                            className="ml-1 p-2 -mr-1.5 text-slate-400 hover:text-rose-300 transition-colors"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         )}
                       </div>

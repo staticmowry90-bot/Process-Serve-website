@@ -1,0 +1,192 @@
+import { CheckCircle2, Copy, Mail, RotateCcw } from 'lucide-react';
+import {
+  BUSINESS_INFO,
+  SERVICE_TIERS,
+  type ServiceTier,
+} from '../data/processServingData';
+
+export interface IntakeFormValues {
+  firmName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  serviceTier: ServiceTier['id'];
+  documentType: string;
+  caseNumber: string;
+  recipientName: string;
+  streetAddress: string;
+  city: string;
+  state: 'ME' | 'NH';
+  zipCode: string;
+  deadlineDate: string;
+  notarizationRequired: boolean;
+  instructions: string;
+}
+
+export interface SubmittedReceipt {
+  referenceId: string;
+  submittedAt: string;
+  values: IntakeFormValues;
+  fileNames: string[];
+  estimatedPrice: string;
+  coverageNote: string;
+}
+
+export function buildPlainTextSummary(data: SubmittedReceipt): string {
+  const tier =
+    SERVICE_TIERS.find((t) => t.id === data.values.serviceTier) ?? SERVICE_TIERS[0];
+
+  return [
+    `PROCESS SERVING DOCUMENT SUBMISSION — ${data.referenceId}`,
+    `${BUSINESS_INFO.domain} (Operated by ${BUSINESS_INFO.owner})`,
+    `Submitted: ${data.submittedAt}`,
+    '',
+    'CLIENT / FIRM DETAILS',
+    `Contact Name: ${data.values.contactName}`,
+    `Law Firm / Organization: ${data.values.firmName || 'Individual / Pro Se'}`,
+    `Email: ${data.values.email}`,
+    `Phone: ${data.values.phone}`,
+    '',
+    'SERVICE REQUEST',
+    `Service Speed: ${tier.name} (${tier.priceLabel} · ${tier.turnaround})`,
+    `Document Type: ${data.values.documentType}`,
+    `Case / Docket Number: ${data.values.caseNumber || 'Not provided'}`,
+    `Notarized Affidavit Required: ${data.values.notarizationRequired ? 'Yes' : 'No'}`,
+    `Court / Filing Deadline: ${data.values.deadlineDate || 'None specified'}`,
+    '',
+    'RECIPIENT & LOCATION',
+    `Recipient Name: ${data.values.recipientName}`,
+    `Address: ${data.values.streetAddress}, ${data.values.city}, ${data.values.state} ${data.values.zipCode}`,
+    `Coverage Verification: ${data.coverageNote}`,
+    `Files Noted for Attachment: ${
+      data.fileNames.length > 0 ? data.fileNames.join(', ') : 'None attached yet'
+    }`,
+    `Special Instructions: ${data.values.instructions || 'None'}`,
+  ].join('\n');
+}
+
+interface SubmissionReceiptProps {
+  receipt: SubmittedReceipt;
+  copiedSummary: boolean;
+  onCopySummary: () => void;
+  onReset: () => void;
+}
+
+export function SubmissionReceipt({
+  receipt,
+  copiedSummary,
+  onCopySummary,
+  onReset,
+}: SubmissionReceiptProps) {
+  const selectedTier = SERVICE_TIERS.find((t) => t.id === receipt.values.serviceTier);
+  const mailtoHref = `mailto:${BUSINESS_INFO.email}?subject=${encodeURIComponent(
+    `Process Serving Request (${receipt.referenceId}) — ${receipt.values.recipientName} (${receipt.values.city}, ${receipt.values.state})`
+  )}&body=${encodeURIComponent(buildPlainTextSummary(receipt))}`;
+
+  return (
+    <div role="status" aria-live="polite">
+      <div className="flex items-start gap-3 pb-6 border-b border-sky-300/15">
+        <CheckCircle2
+          className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5"
+          aria-hidden="true"
+        />
+        <div>
+          <p className="text-xs font-mono font-medium text-emerald-300 tabular-nums">
+            Reference {receipt.referenceId} · {receipt.submittedAt}
+          </p>
+          <h3 className="mt-1 font-serif text-2xl font-bold text-white">
+            Service Intake Validated &amp; Ready for Dispatch
+          </h3>
+          <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+            Your service request has been validated. Click below to open a pre-filled email
+            to <strong className="text-white">{BUSINESS_INFO.email}</strong> and attach
+            your court PDFs, or copy this structured summary for your case file.
+          </p>
+        </div>
+      </div>
+
+      <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm pb-6 border-b border-sky-300/15">
+        <div>
+          <dt className="text-xs text-slate-400">Contact &amp; Firm</dt>
+          <dd className="mt-0.5 font-semibold text-white">
+            {receipt.values.contactName}
+            {receipt.values.firmName ? ` · ${receipt.values.firmName}` : ''}
+          </dd>
+          <dd className="text-xs text-slate-300 tabular-nums">
+            {receipt.values.email} · {receipt.values.phone}
+          </dd>
+        </div>
+
+        <div>
+          <dt className="text-xs text-slate-400">Selected Tier</dt>
+          <dd className="mt-0.5 font-semibold text-sky-300 tabular-nums">
+            {selectedTier?.name} — {receipt.estimatedPrice}
+          </dd>
+          <dd className="text-xs text-slate-300">
+            Flat Rate · No Mileage Fees
+            {receipt.values.notarizationRequired ? ' · Notarization Requested' : ''}
+          </dd>
+        </div>
+
+        <div>
+          <dt className="text-xs text-slate-400">Recipient &amp; Address</dt>
+          <dd className="mt-0.5 font-semibold text-white">
+            {receipt.values.recipientName}
+          </dd>
+          <dd className="text-xs text-slate-300 tabular-nums">
+            {receipt.values.streetAddress}, {receipt.values.city}, {receipt.values.state}{' '}
+            {receipt.values.zipCode}
+          </dd>
+        </div>
+
+        <div>
+          <dt className="text-xs text-slate-400">Document &amp; Coverage Status</dt>
+          <dd className="mt-0.5 font-semibold text-white">
+            {receipt.values.documentType}
+            {receipt.values.caseNumber ? ` (${receipt.values.caseNumber})` : ''}
+          </dd>
+          <dd className="text-xs text-slate-300">{receipt.coverageNote}</dd>
+        </div>
+
+        {receipt.fileNames.length > 0 && (
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-slate-400">
+              Files Selected (Remember to attach in your email client)
+            </dt>
+            <dd className="mt-1 text-xs font-mono text-sky-200">
+              {receipt.fileNames.join(' · ')}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+        <a
+          href={mailtoHref}
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md text-center break-all sm:break-normal"
+        >
+          <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Email Intake to {BUSINESS_INFO.email}</span>
+        </a>
+
+        <button
+          type="button"
+          onClick={onCopySummary}
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
+        >
+          <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{copiedSummary ? 'Copied to Clipboard' : 'Copy Intake Summary'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onReset}
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-3 text-sm font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+        >
+          <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Submit Another Serve</span>
+        </button>
+      </div>
+    </div>
+  );
+}

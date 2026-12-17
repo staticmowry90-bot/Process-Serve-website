@@ -35,7 +35,7 @@ export function ServicesAndPricing({
         id="services"
         className="relative py-16 lg:py-24 bg-[#040B16] border-b border-sky-300/15"
       >
-        <div className="max-w-[1200px] mx-auto px-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-12 lg:mb-16">
             <p className="text-sm font-semibold text-[#DFC38C] tracking-wide mb-2">
               Services &amp; Court-Ready Proof
@@ -116,7 +116,7 @@ export function ServicesAndPricing({
             </div>
 
             {/* Right 7 cols: Why Firms Switch (Editorial Numbered List) */}
-            <div className="lg:col-span-7 gloss-surface rounded-xl p-7 sm:p-9">
+            <div className="lg:col-span-7 gloss-surface rounded-xl p-5 sm:p-9">
               <div className="pb-6 border-b border-sky-300/15">
                 <h3 className="font-serif text-2xl font-bold text-white">
                   Why Law Firms Switch to Christopher Mowry
@@ -163,7 +163,7 @@ export function ServicesAndPricing({
               'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 70%)',
           }}
         />
-        <div className="relative z-10 max-w-[1200px] mx-auto px-6">
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
             <div className="max-w-2xl">
               <p className="text-sm font-semibold text-[#DFC38C] tracking-wide mb-2">
@@ -179,7 +179,7 @@ export function ServicesAndPricing({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
             {SERVICE_TIERS.map((tier) => {
               const isFeatured = tier.id === 'standard';
               const isSelected = selectedTier === tier.id;
@@ -187,7 +187,7 @@ export function ServicesAndPricing({
               return (
                 <div
                   key={tier.id}
-                  className={`flex flex-col justify-between rounded-xl p-7 transition-transform duration-150 ${
+                  className={`flex flex-col justify-between rounded-xl p-6 sm:p-7 transition-transform duration-150 ${
                     isFeatured ? 'gloss-surface-featured' : 'gloss-surface'
                   }`}
                 >

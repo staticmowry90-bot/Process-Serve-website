@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { BUSINESS_INFO } from '../data/processServingData';
-
-const NAV_LINKS = [
-  { label: 'Services', href: '#services' },
-  { label: 'Turnaround', href: '#turnaround' },
-  { label: 'Coverage', href: '#coverage' },
-  { label: 'FAQ', href: '#faq' },
-  { label: 'Reviews', href: '#reviews' },
-] as const;
+import { BUSINESS_INFO, NAV_LINKS } from '../data/processServingData';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -23,17 +15,17 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 h-16 bg-[#040B16]/80 backdrop-blur-xl border-b border-sky-300/15 shadow-[inset_0_-1px_0_rgba(56,189,248,0.08)]">
-      <div className="max-w-[1200px] mx-auto h-full px-6 flex items-center justify-between gap-6">
+    <header className="sticky top-0 z-40 h-16 bg-[#040B16]/85 backdrop-blur-xl border-b border-sky-300/15 shadow-[inset_0_-1px_0_rgba(56,189,248,0.08)]">
+      <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6">
         {/* Zone 1: Brand wordmark with Maine assumed-name operator attribution */}
         <a
           href="#top"
-          className="flex flex-col leading-tight shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+          className="flex flex-col leading-tight min-w-0 shrink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
         >
-          <span className="font-serif text-base lg:text-lg font-bold tracking-tight text-white whitespace-nowrap">
+          <span className="font-serif text-[15px] sm:text-base lg:text-lg font-bold tracking-tight text-white truncate">
             {BUSINESS_INFO.brandName}
           </span>
-          <span className="text-[11px] font-medium text-[#DFC38C] tracking-wide whitespace-nowrap">
+          <span className="text-[11px] font-medium text-[#DFC38C] tracking-wide truncate">
             Operated by {BUSINESS_INFO.owner}
           </span>
         </a>

@@ -47,7 +47,7 @@ export function CoverageSection({ onUseLocationInForm }: CoverageSectionProps) {
     >
       <NetworkBackdrop variant="subtle" />
 
-      <div className="relative z-10 max-w-[1200px] mx-auto px-6">
+      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6">
         {/* Section Heading */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
@@ -67,7 +67,7 @@ export function CoverageSection({ onUseLocationInForm }: CoverageSectionProps) {
             href={BUSINESS_INFO.assets.serviceAreasPdf}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap shrink-0 self-start lg:self-end"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap shrink-0 self-start lg:self-end"
           >
             <FileText className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
             <span>Open Full Service Area PDF</span>
@@ -75,7 +75,7 @@ export function CoverageSection({ onUseLocationInForm }: CoverageSectionProps) {
         </div>
 
         {/* Interactive ZIP Code & Town Verification Bar */}
-        <div className="gloss-surface rounded-xl p-6 sm:p-7 mb-10">
+        <div className="gloss-surface rounded-xl p-5 sm:p-7 mb-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="max-w-lg">
               <label
@@ -102,7 +102,7 @@ export function CoverageSection({ onUseLocationInForm }: CoverageSectionProps) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Enter ZIP code or town..."
                 autoComplete="postal-code"
-                className="w-full pl-10 pr-10 py-3 text-sm rounded-md gloss-input tabular-nums"
+                className="w-full pl-10 pr-10 py-3 text-base sm:text-sm rounded-md gloss-input tabular-nums"
               />
               {searchQuery && (
                 <button
@@ -188,17 +188,17 @@ export function CoverageSection({ onUseLocationInForm }: CoverageSectionProps) {
         </div>
 
         {/* Region Filter Tabs (Functional Filter Controls) */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4 mb-6">
           <div
             role="tablist"
             aria-label="Filter coverage areas by state"
-            className="inline-flex items-center gap-1 p-1 bg-[#08162B]/90 border border-sky-300/20 rounded-lg"
+            className="flex flex-wrap sm:inline-flex items-center gap-1 p-1 bg-[#08162B]/90 border border-sky-300/20 rounded-lg w-full sm:w-auto"
           >
             {(
               [
-                { id: 'all', label: 'All Regions (7 Counties)' },
-                { id: 'Maine', label: 'Maine (4 Counties)' },
-                { id: 'New Hampshire', label: 'New Hampshire (3 Counties)' },
+                { id: 'all', label: 'All Regions (7)' },
+                { id: 'Maine', label: 'Maine (4)' },
+                { id: 'New Hampshire', label: 'New Hampshire (3)' },
               ] as const
             ).map((tab) => (
               <button
@@ -207,7 +207,7 @@ export function CoverageSection({ onUseLocationInForm }: CoverageSectionProps) {
                 role="tab"
                 aria-selected={stateFilter === tab.id}
                 onClick={() => setStateFilter(tab.id)}
-                className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                className={`flex-1 sm:flex-initial px-3 sm:px-3.5 py-2.5 sm:py-2 text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap ${
                   stateFilter === tab.id
                     ? 'bg-sky-500/25 text-white border border-sky-400/40'
                     : 'text-slate-300 hover:text-white'
@@ -219,16 +219,16 @@ export function CoverageSection({ onUseLocationInForm }: CoverageSectionProps) {
           </div>
 
           <p className="text-xs text-slate-300">
-            Click any town row to pre-fill its ZIP code in the submission form.
+            Tap any town row to pre-fill its ZIP code in the submission form.
           </p>
         </div>
 
         {/* Counties Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           {visibleCounties.map((county) => (
             <div
               key={county.id}
-              className="gloss-surface rounded-xl p-6 sm:p-7 flex flex-col"
+              className="gloss-surface rounded-xl p-5 sm:p-7 flex flex-col"
             >
               <div className="pb-4 border-b border-sky-300/15">
                 <div className="flex items-center justify-between gap-3 text-xs font-semibold text-[#DFC38C] mb-1.5">
@@ -253,12 +253,12 @@ export function CoverageSection({ onUseLocationInForm }: CoverageSectionProps) {
                     onClick={() =>
                       handleApplyMatch(entry.zips[0], entry.town, county.stateAbbr)
                     }
-                    className="w-full py-2.5 flex items-baseline justify-between gap-4 text-left hover:bg-sky-400/10 px-2 -mx-2 rounded transition-colors group"
+                    className="w-full py-3 sm:py-2.5 flex items-baseline justify-between gap-3 text-left hover:bg-sky-400/10 px-2 -mx-2 rounded transition-colors group"
                   >
-                    <span className="text-sm font-medium text-slate-100 group-hover:text-sky-200">
+                    <span className="text-sm font-medium text-slate-100 group-hover:text-sky-200 min-w-0">
                       {entry.town}
                     </span>
-                    <span className="font-mono text-xs sm:text-sm text-sky-300/90 group-hover:text-sky-200 tabular-nums text-right">
+                    <span className="font-mono text-xs sm:text-sm text-sky-300/90 group-hover:text-sky-200 tabular-nums text-right shrink-0">
                       {entry.zips.join(', ')}
                     </span>
                   </button>
