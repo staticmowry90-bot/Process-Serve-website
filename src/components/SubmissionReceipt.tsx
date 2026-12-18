@@ -26,6 +26,7 @@ export interface IntakeFormValues {
 export interface SubmittedReceipt {
   referenceId: string;
   submittedAt: string;
+  deliveryMethod: 'direct' | 'email';
   values: IntakeFormValues;
   fileNames: string[];
   estimatedPrice: string;
@@ -40,6 +41,11 @@ export function buildPlainTextSummary(data: SubmittedReceipt): string {
     `PROCESS SERVING DOCUMENT SUBMISSION — ${data.referenceId}`,
     `${BUSINESS_INFO.domain} (Operated by ${BUSINESS_INFO.owner})`,
     `Submitted: ${data.submittedAt}`,
+    `Delivery Method: ${
+      data.deliveryMethod === 'direct'
+        ? 'Uploaded & Forwarded via Website'
+        : 'Prepared for Direct Email'
+    }`,
     '',
     'CLIENT / FIRM DETAILS',
     `Contact Name: ${data.values.contactName}`,
@@ -58,9 +64,11 @@ export function buildPlainTextSummary(data: SubmittedReceipt): string {
     `Recipient Name: ${data.values.recipientName}`,
     `Address: ${data.values.streetAddress}, ${data.values.city}, ${data.values.state} ${data.values.zipCode}`,
     `Coverage Verification: ${data.coverageNote}`,
-    `Files Noted for Attachment: ${
-      data.fileNames.length > 0 ? data.fileNames.join(', ') : 'None attached yet'
-    }`,
+    `${
+      data.deliveryMethod === 'direct'
+        ? 'Files Uploaded & Forwarded'
+        : 'Files Noted for Attachment'
+    }: ${data.fileNames.length > 0 ? data.fileNames.join(', ') : 'None attached'}`,
     `Special Instructions: ${data.values.instructions || 'None'}`,
   ].join('\n');
 }
@@ -79,6 +87,7 @@ export function SubmissionReceipt({
   onReset,
 }: SubmissionReceiptProps) {
   const selectedTier = SERVICE_TIERS.find((t) => t.id === receipt.values.serviceTier);
+  const isDirect = receipt.deliveryMethod === 'direct';
   const mailtoHref = `mailto:${BUSINESS_INFO.email}?subject=${encodeURIComponent(
     `Process Serving Request (${receipt.referenceId}) — ${receipt.values.recipientName} (${receipt.values.city}, ${receipt.values.state})`
   )}&body=${encodeURIComponent(buildPlainTextSummary(receipt))}`;
@@ -95,12 +104,33 @@ export function SubmissionReceipt({
             Reference {receipt.referenceId} · {receipt.submittedAt}
           </p>
           <h3 className="mt-1 font-serif text-2xl font-bold text-white">
-            Service Intake Validated &amp; Ready for Dispatch
+            {isDirect
+              ? 'Service Request & Documents Sent to Christopher'
+              : 'Service Intake Ready for Email Dispatch'}
           </h3>
           <p className="mt-2 text-sm text-slate-300 leading-relaxed">
-            Your service request has been validated. Click below to open a pre-filled email
-            to <strong className="text-white">{BUSINESS_INFO.email}</strong> and attach
-            your court PDFs, or copy this structured summary for your case file.
+            {isDirect ? (
+              <>
+                Your intake details
+                {receipt.fileNames.length > 0 ? ' and attached documents have' : ' have'}{' '}
+                been forwarded directly to{' '}
+                <strong className="text-white">{BUSINESS_INFO.email}</strong>. For urgent
+                same-day dispatch, call or text{' '}
+                <a
+                  href={BUSINESS_INFO.phoneHref}
+                  className="font-semibold text-sky-300 hover:text-white tabular-nums"
+                >
+                  {BUSINESS_INFO.phoneDisplay}
+                </a>
+                .
+              </>
+            ) : (
+              <>
+                Your service request has been validated. Click below to open a pre-filled
+                email to <strong className="text-white">{BUSINESS_INFO.email}</strong> and
+                attach your court PDFs, or copy this structured summary for your case file.
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -151,7 +181,9 @@ export function SubmissionReceipt({
         {receipt.fileNames.length > 0 && (
           <div className="sm:col-span-2">
             <dt className="text-xs text-slate-400">
-              Files Selected (Remember to attach in your email client)
+              {isDirect
+                ? 'Files Uploaded & Forwarded'
+                : 'Files Selected (Remember to attach in your email client)'}
             </dt>
             <dd className="mt-1 text-xs font-mono text-sky-200">
               {receipt.fileNames.join(' · ')}
@@ -161,22 +193,45 @@ export function SubmissionReceipt({
       </dl>
 
       <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
-        <a
-          href={mailtoHref}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md text-center break-all sm:break-normal"
-        >
-          <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Email Intake to {BUSINESS_INFO.email}</span>
-        </a>
+        {isDirect ? (
+          <>
+            <button
+              type="button"
+              onClick={onCopySummary}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap"
+            >
+              <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{copiedSummary ? 'Copied to Clipboard' : 'Copy Confirmation Summary'}</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={onCopySummary}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
-        >
-          <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{copiedSummary ? 'Copied to Clipboard' : 'Copy Intake Summary'}</span>
-        </button>
+            <a
+              href={mailtoHref}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md text-center"
+            >
+              <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Send Additional Files via Email</span>
+            </a>
+          </>
+        ) : (
+          <>
+            <a
+              href={mailtoHref}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md text-center break-all sm:break-normal"
+            >
+              <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Email Intake to {BUSINESS_INFO.email}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={onCopySummary}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
+            >
+              <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{copiedSummary ? 'Copied to Clipboard' : 'Copy Intake Summary'}</span>
+            </button>
+          </>
+        )}
 
         <button
           type="button"

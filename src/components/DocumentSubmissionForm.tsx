@@ -3,9 +3,11 @@ import {
   AlertCircle,
   CheckCircle2,
   FileText,
+  Loader2,
   Mail,
   Paperclip,
   Phone,
+  Send,
   Trash2,
 } from 'lucide-react';
 import {
@@ -35,7 +37,7 @@ type FormErrors = Partial<Record<keyof IntakeFormValues | 'files', string>>;
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'];
 const MAX_FILES = 5;
-const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+const MAX_DIRECT_TOTAL_BYTES = 10 * 1024 * 1024; // 10 MB combined for direct website upload
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function getTodayLocalDate(): string {
@@ -58,8 +60,13 @@ function generateReferenceId(): string {
   return `CM-${datePart}-${randomPart}`;
 }
 
-function validateForm(values: IntakeFormValues, files: File[]): FormErrors {
+function validateForm(
+  values: IntakeFormValues,
+  files: File[],
+  options?: { checkDirectUploadLimit?: boolean }
+): FormErrors {
   const errors: FormErrors = {};
+  const checkDirectUploadLimit = options?.checkDirectUploadLimit ?? true;
 
   if (values.contactName.trim().length < 2) {
     errors.contactName = 'Enter the attorney, paralegal, or client contact name.';
@@ -91,16 +98,19 @@ function validateForm(values: IntakeFormValues, files: File[]): FormErrors {
     errors.deadlineDate = 'Court or service deadline cannot be in the past.';
   }
 
+  let totalBytes = 0;
   for (const file of files) {
     const lowerName = file.name.toLowerCase();
     if (!ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext))) {
       errors.files = `Unsupported file "${file.name}". Upload PDF, DOC, DOCX, JPG, or PNG files.`;
       break;
     }
-    if (file.size > MAX_FILE_SIZE_BYTES) {
-      errors.files = `"${file.name}" exceeds the 25 MB limit per file.`;
-      break;
-    }
+    totalBytes += file.size;
+  }
+
+  if (!errors.files && checkDirectUploadLimit && totalBytes > MAX_DIRECT_TOTAL_BYTES) {
+    errors.files =
+      'Attached files exceed the 10 MB combined limit for direct website upload. Remove a file or use "Send via Email Instead" below for larger files.';
   }
 
   return errors;
@@ -166,8 +176,11 @@ export function DocumentSubmissionForm({
     instructions: '',
   });
   const [files, setFiles] = useState<File[]>([]);
+  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<SubmittedReceipt | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
@@ -256,10 +269,37 @@ export function DocumentSubmissionForm({
     setErrors((prev) => ({ ...prev, files: validateForm(values, nextFiles).files }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const totalFileBytes = useMemo(
+    () => files.reduce((sum, file) => sum + file.size, 0),
+    [files]
+  );
+
+  const buildReceipt = (deliveryMethod: 'direct' | 'email'): SubmittedReceipt => {
+    const zipResult = lookupCoverage(values.zipCode.trim());
+    const coverageNote = zipResult.found
+      ? `Confirmed inside flat-rate coverage area (${zipResult.matches[0].county}, ${zipResult.matches[0].stateAbbr} — No mileage fees)`
+      : `ZIP ${values.zipCode.trim()} is outside the standard 1 hr 30 min flat-rate zone — Christopher will confirm pricing before dispatch.`;
+
+    return {
+      referenceId: generateReferenceId(),
+      submittedAt: new Date().toLocaleString('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }),
+      deliveryMethod,
+      values: { ...values },
+      fileNames: files.map((f) => f.name),
+      estimatedPrice: activeTierObj.priceLabel,
+      coverageNote,
+    };
+  };
+
+  const handlePrepareEmail = () => {
+    setSubmitError(null);
     setHasAttemptedSubmit(true);
-    const validationErrors = validateForm(values, files);
+    const validationErrors = validateForm(values, files, {
+      checkDirectUploadLimit: false,
+    });
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
@@ -269,22 +309,110 @@ export function DocumentSubmissionForm({
       return;
     }
 
-    const zipResult = lookupCoverage(values.zipCode.trim());
-    const coverageNote = zipResult.found
-      ? `Confirmed inside flat-rate coverage area (${zipResult.matches[0].county}, ${zipResult.matches[0].stateAbbr} — No mileage fees)`
-      : `ZIP ${values.zipCode.trim()} is outside the standard 1 hr 30 min flat-rate zone — Christopher will confirm pricing before dispatch.`;
+    setReceipt(buildReceipt('email'));
+  };
 
-    setReceipt({
-      referenceId: generateReferenceId(),
-      submittedAt: new Date().toLocaleString('en-US', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }),
-      values: { ...values },
-      fileNames: files.map((f) => f.name),
-      estimatedPrice: activeTierObj.priceLabel,
-      coverageNote,
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    setSubmitError(null);
+    setHasAttemptedSubmit(true);
+    const validationErrors = validateForm(values, files, {
+      checkDirectUploadLimit: true,
     });
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      const firstKey = Object.keys(validationErrors)[0];
+      if (firstKey === 'files') fileButtonRef.current?.focus();
+      else document.getElementById(`field-${firstKey}`)?.focus();
+      return;
+    }
+
+    const nextReceipt = buildReceipt('direct');
+
+    // Silently short-circuit automated spam bots that populate the hidden honeypot field
+    if (honeypot.trim().length > 0) {
+      setReceipt(nextReceipt);
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const formData = new FormData();
+      formData.append(
+        '_subject',
+        `Process Serving Request (${nextReceipt.referenceId}) — ${values.recipientName} (${values.city}, ${values.state})`
+      );
+      formData.append('_replyto', values.email.trim());
+      formData.append('_template', 'table');
+      formData.append('_captcha', 'false');
+      formData.append('_honey', honeypot);
+
+      formData.append('Reference ID', nextReceipt.referenceId);
+      formData.append('Website', `${BUSINESS_INFO.domain} (Operated by ${BUSINESS_INFO.owner})`);
+      formData.append('Contact Name', values.contactName.trim());
+      formData.append('Law Firm / Organization', values.firmName.trim() || 'Individual / Pro Se');
+      formData.append('Client Email', values.email.trim());
+      formData.append('Phone Number', values.phone.trim());
+      formData.append(
+        'Service Turnaround',
+        `${activeTierObj.name} (${activeTierObj.priceLabel} · ${activeTierObj.turnaround})`
+      );
+      formData.append('Document Type', values.documentType);
+      formData.append('Case / Docket Number', values.caseNumber.trim() || 'Not provided');
+      formData.append('Recipient Name', values.recipientName.trim());
+      formData.append(
+        'Service Address',
+        `${values.streetAddress.trim()}, ${values.city.trim()}, ${values.state} ${values.zipCode.trim()}`
+      );
+      formData.append('Coverage Verification', nextReceipt.coverageNote);
+      formData.append('Court / Service Deadline', values.deadlineDate || 'None specified');
+      formData.append(
+        'Notarized Affidavit Required',
+        values.notarizationRequired ? 'Yes' : 'No'
+      );
+      formData.append('Special Instructions', values.instructions.trim() || 'None');
+
+      files.forEach((file, index) => {
+        const fieldName = index === 0 ? 'attachment' : `attachment_${index + 1}`;
+        formData.append(fieldName, file, file.name);
+      });
+
+      const response = await fetch(BUSINESS_INFO.formSubmitEndpoint, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+
+      const result = (await response.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+
+      if (!response.ok || (result?.success !== true && result?.success !== 'true')) {
+        const serverMessage = result?.message?.trim();
+        throw new Error(
+          serverMessage ||
+            'Direct website upload could not be completed right now. Please use "Send via Email Instead" below.'
+        );
+      }
+
+      setReceipt(nextReceipt);
+      setFiles([]);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'Direct upload could not be completed right now. You can still send your serve using "Send via Email Instead" below.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopySummary = async () => {
@@ -323,6 +451,7 @@ export function DocumentSubmissionForm({
 
   const handleReset = () => {
     setReceipt(null);
+    setSubmitError(null);
     setHasAttemptedSubmit(false);
     setErrors({});
     setFiles([]);
@@ -362,9 +491,9 @@ export function DocumentSubmissionForm({
                 Send Your Serve Directly to Christopher Mowry.
               </h2>
               <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed">
-                Complete the intake form to validate your service details and prepare an
-                immediate dispatch summary, or contact Christopher directly for same-day
-                emergencies.
+                Upload your court documents directly through this form to forward them
+                straight to Christopher, or use the email option if you prefer sending
+                from your own inbox.
               </p>
             </div>
 
@@ -462,15 +591,28 @@ export function DocumentSubmissionForm({
                 onReset={handleReset}
               />
             ) : (
-              <form onSubmit={handleSubmit} noValidate>
+              <form onSubmit={handleSubmit} encType="multipart/form-data" noValidate>
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="field-website-hp">Leave this blank</label>
+                  <input
+                    id="field-website-hp"
+                    name="_honey"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
                 <div className="pb-6 border-b border-sky-300/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h3 className="font-serif text-2xl font-bold text-white">
                       Document Submission &amp; Service Request
                     </h3>
                     <p className="mt-1 text-sm text-slate-300">
-                      Fields marked with <span className="text-rose-400 font-semibold">*</span>{' '}
-                      are required.
+                      Upload and submit directly online, or choose to send via email. Fields
+                      marked with <span className="text-rose-400 font-semibold">*</span> are
+                      required.
                     </p>
                   </div>
                   <div className="text-sm font-semibold text-sky-300 tabular-nums">
@@ -773,8 +915,8 @@ export function DocumentSubmissionForm({
                   <div>
                     <FieldLabel
                       htmlFor="field-files"
-                      label="Prepare Document Files"
-                      optionalNote={`(PDF, DOC, DOCX, JPG, PNG · max ${MAX_FILES} files, 25 MB each)`}
+                      label="Upload Legal Documents to Forward"
+                      optionalNote={`(PDF, DOC, DOCX, JPG, PNG · up to ${MAX_FILES} files, 10 MB total for direct upload)`}
                     />
                     <div className="flex flex-wrap items-center gap-3">
                       <input
@@ -793,12 +935,15 @@ export function DocumentSubmissionForm({
                         className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
                       >
                         <Paperclip className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
-                        <span>Select Legal Documents</span>
+                        <span>Attach Court Documents</span>
                       </button>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-slate-400 tabular-nums">
                         {files.length === 0
-                          ? `Optional — you can also email PDFs directly to ${BUSINESS_INFO.email}`
-                          : `${files.length} file${files.length === 1 ? '' : 's'} attached`}
+                          ? `Forwarded directly to ${BUSINESS_INFO.email} — or send via email for files over 10 MB`
+                          : `${files.length} file${files.length === 1 ? '' : 's'} attached (${(
+                              totalFileBytes /
+                              (1024 * 1024)
+                            ).toFixed(2)} MB / 10 MB)`}
                       </span>
                     </div>
                     <FieldError message={errors.files} />
@@ -860,8 +1005,57 @@ export function DocumentSubmissionForm({
                   </div>
                 </fieldset>
 
-                <div className="mt-8 pt-6 border-t border-sky-300/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <p className="text-xs text-slate-300">
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="mt-6 p-4 bg-rose-950/70 border border-rose-400/45 rounded-md text-sm text-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{submitError}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handlePrepareEmail}
+                      className="px-3.5 py-2 text-xs font-semibold text-white bg-rose-800/80 hover:bg-rose-700 rounded border border-rose-300/35 whitespace-nowrap shrink-0"
+                    >
+                      Send via Email Instead
+                    </button>
+                  </div>
+                )}
+
+                <div className="mt-8 pt-6 border-t border-sky-300/15 flex flex-col gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3">
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={handlePrepareEmail}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
+                    >
+                      <Mail className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
+                      <span>Send via Email Instead</span>
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-70"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          <span>Uploading &amp; Forwarding...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" aria-hidden="true" />
+                          <span>Submit &amp; Forward Documents</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <p className="text-xs text-slate-300 sm:text-right">
                     For urgent same-day dispatch, call{' '}
                     <a
                       href={BUSINESS_INFO.phoneHref}
@@ -871,12 +1065,6 @@ export function DocumentSubmissionForm({
                     </a>{' '}
                     immediately after submitting.
                   </p>
-                  <button
-                    type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 sm:py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-                  >
-                    Validate &amp; Prepare Service Request
-                  </button>
                 </div>
               </form>
             )}

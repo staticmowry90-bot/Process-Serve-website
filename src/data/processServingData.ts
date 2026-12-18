@@ -70,6 +70,7 @@ export const BUSINESS_INFO = {
   phoneHref: 'tel:+12072984404',
   email: 'staticmowry90@gmail.com',
   emailHref: 'mailto:staticmowry90@gmail.com',
+  formSubmitEndpoint: 'https://formsubmit.co/ajax/staticmowry90@gmail.com',
   googleReviewSearchUrl:
     'https://www.google.com/maps/search/?api=1&query=Christopher+Mowry+Process+Server+Hollis+Center+ME+04042',
   assets: {
@@ -554,7 +555,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'how-to-submit',
     question: 'How do I submit legal documents for service?',
     answer:
-      'Use the Document Submission form on this page to enter case and recipient details, or email PDFs directly to staticmowry90@gmail.com. For urgent Same-Day or Emergency dispatch, call or text 207-298-4404 immediately after sending your files.',
+      'Upload your PDF, Word, or image files directly through the Document Submission form on this page—your case details and attachments are forwarded straight to Christopher Mowry. You also have the option to send documents directly via email to staticmowry90@gmail.com (recommended for attachments over 10 MB). For urgent Same-Day or Emergency dispatch, call or text 207-298-4404 immediately after submitting.',
   },
   {
     id: 'notarization',
