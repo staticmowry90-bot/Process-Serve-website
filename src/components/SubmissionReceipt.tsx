@@ -112,7 +112,9 @@ export function SubmissionReceipt({
             {isDirect ? (
               <>
                 Your intake details
-                {receipt.fileNames.length > 0 ? ' and attached documents have' : ' have'}{' '}
+                {receipt.fileNames.length > 0
+                  ? ` and uploaded documents (labeled with Form ID ${receipt.referenceId}) have`
+                  : ' have'}{' '}
                 been forwarded directly to{' '}
                 <strong className="text-white">{BUSINESS_INFO.email}</strong>. For urgent
                 same-day dispatch, call or text{' '}

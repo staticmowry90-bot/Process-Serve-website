@@ -543,8 +543,8 @@ export function buildStandaloneSingleFileHtml(): string {
                   <span class="field-error" id="err-zipCode"></span>
                 </div>
                 <div class="full">
-                  <label for="attachments">Upload Legal Documents (PDF, DOC, DOCX, JPG, PNG · up to 5 files, 10 MB total)</label>
-                  <input id="attachments" name="attachments" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="width:100%; padding:10px; border:1px solid var(--glass-border); border-radius:6px; background:rgba(4,12,26,0.82); color:#fff;" />
+                  <label for="attachments">Legal Documents (PDF, DOC, DOCX, JPG, PNG · up to 5 files)</label>
+                  <input id="attachments" name="attachments[]" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,image/png,image/jpeg" style="width:100%; padding:10px; border:1px solid var(--glass-border); border-radius:6px; background:rgba(4,12,26,0.82); color:#fff;" />
                   <span class="field-error" id="err-attachments"></span>
                 </div>
                 <div class="full">
@@ -552,8 +552,8 @@ export function buildStandaloneSingleFileHtml(): string {
                   <textarea id="instructions" name="instructions" rows="3" placeholder="Gate codes, vehicle details, notarization request, or deadline..."></textarea>
                 </div>
                 <div class="full" style="display:flex; flex-wrap:wrap; gap:12px;">
-                  <button type="submit" id="directSubmitBtn" class="btn btn-primary" style="flex:1 1 220px;">Submit &amp; Forward Documents</button>
-                  <button type="button" id="emailInsteadBtn" class="btn btn-outline" style="flex:1 1 200px;">Send via Email Instead</button>
+                  <button type="submit" id="directSubmitBtn" class="btn btn-primary" style="flex:1 1 220px;">${BUSINESS_INFO.directUploadEndpoint ? 'Submit &amp; Forward Documents' : 'Validate &amp; Prepare Email Dispatch'}</button>
+                  ${BUSINESS_INFO.directUploadEndpoint ? '<button type="button" id="emailInsteadBtn" class="btn btn-outline" style="flex:1 1 200px;">Send via Email Instead</button>' : ''}
                 </div>
               </div>
             </form>
@@ -745,18 +745,30 @@ export function buildStandaloneSingleFileHtml(): string {
           '&body=' + encodeURIComponent(body);
       }
 
-      emailInsteadBtn.addEventListener('click', function () {
-        const validated = validateIntake(false);
-        if (!validated) return;
+      const DIRECT_ENDPOINT = '${escapeHtml(BUSINESS_INFO.directUploadEndpoint)}';
+
+      function showEmailReceipt(validated) {
         const ref = 'CM-' + Date.now().toString().slice(-6);
         const mailto = buildMailtoData(validated.data, validated.selectedFiles, ref);
         feedback.innerHTML =
           '<div class="alert-box alert-ok"><strong>Validated (' + esc(ref) + ')!</strong> Your intake is ready. ' +
           '<a href="' + esc(mailto) + '" style="font-weight:700; text-decoration:underline; color:#fff;">Click here to open your pre-filled email to ${escapeHtml(BUSINESS_INFO.email)}</a> and attach your PDFs.</div>';
-      });
+      }
+
+      if (emailInsteadBtn) {
+        emailInsteadBtn.addEventListener('click', function () {
+          const validated = validateIntake(false);
+          if (validated) showEmailReceipt(validated);
+        });
+      }
 
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
+        if (!DIRECT_ENDPOINT) {
+          const validated = validateIntake(false);
+          if (validated) showEmailReceipt(validated);
+          return;
+        }
         const validated = validateIntake(true);
         if (!validated) return;
         const { data, selectedFiles } = validated;
@@ -772,41 +784,72 @@ export function buildStandaloneSingleFileHtml(): string {
         directSubmitBtn.textContent = 'Uploading & Forwarding...';
 
         try {
-          const payload = new FormData();
-          payload.append('_subject', 'Process Serving Request (' + ref + ') - ' + data.recipientName);
-          payload.append('_replyto', String(data.email || '').trim());
-          payload.append('_template', 'table');
-          payload.append('_captcha', 'false');
-          payload.append('Reference ID', ref);
-          payload.append('Contact Name', String(data.contactName || ''));
-          payload.append('Law Firm', String(data.firmName || 'Individual / Pro Se'));
-          payload.append('Client Email', String(data.email || ''));
-          payload.append('Phone', String(data.phone || ''));
-          payload.append('Service Turnaround', String(data.serviceTier || ''));
-          payload.append('Document Type', String(data.documentType || ''));
-          payload.append('Recipient Name', String(data.recipientName || ''));
-          payload.append('Service Address', data.streetAddress + ', ' + data.city + ', ' + (data.state || 'ME') + ' ' + data.zipCode);
-          payload.append('Notes', String(data.instructions || 'None'));
-          selectedFiles.forEach(function (file, idx) {
-            payload.append(idx === 0 ? 'attachment' : 'attachment_' + (idx + 1), file, file.name);
-          });
+          const readBase64 = function (file) {
+            return new Promise(function (resolve, reject) {
+              const reader = new FileReader();
+              reader.onload = function () {
+                const resStr = String(reader.result || '');
+                const idx = resStr.indexOf(',');
+                resolve(idx >= 0 ? resStr.slice(idx + 1) : resStr);
+              };
+              reader.onerror = function () { reject(new Error('Could not read file.')); };
+              reader.readAsDataURL(file);
+            });
+          };
+          const encodedFiles = await Promise.all(selectedFiles.map(async function (file) {
+            return {
+              name: file.name,
+              mimeType: file.type || 'application/octet-stream',
+              base64: await readBase64(file)
+            };
+          }));
+          const tierSelect = document.getElementById('serviceTier');
+          const tierLabel = tierSelect && tierSelect.selectedIndex >= 0
+            ? tierSelect.options[tierSelect.selectedIndex].text
+            : String(data.serviceTier || '');
+          const zipMatches = findCoverage(String(data.zipCode || ''));
+          const coverageNote = zipMatches.length > 0
+            ? 'Confirmed inside flat-rate coverage area (' + zipMatches[0].county + ', ' + zipMatches[0].stateAbbr + ' — No mileage fees)'
+            : 'ZIP ' + String(data.zipCode || '') + ' is outside the standard 1 hr 30 min flat-rate zone — Christopher will confirm pricing before dispatch.';
 
-          const res = await fetch('${escapeHtml(BUSINESS_INFO.formSubmitEndpoint)}', {
+          const res = await fetch(DIRECT_ENDPOINT, {
             method: 'POST',
-            body: payload,
-            headers: { Accept: 'application/json' }
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              honeypot: String(data._honey || ''),
+              referenceId: ref,
+              submittedAt: new Date().toLocaleString('en-US'),
+              website: '${escapeHtml(BUSINESS_INFO.domain)} (Operated by ${escapeHtml(BUSINESS_INFO.owner)})',
+              contactName: String(data.contactName || ''),
+              firmName: String(data.firmName || 'Individual / Pro Se'),
+              email: String(data.email || ''),
+              phone: String(data.phone || ''),
+              serviceTier: tierLabel,
+              documentType: String(data.documentType || ''),
+              caseNumber: 'Not provided',
+              recipientName: String(data.recipientName || ''),
+              serviceAddress: data.streetAddress + ', ' + data.city + ', ' + (data.state || 'ME') + ' ' + data.zipCode,
+              coverageNote: coverageNote,
+              deadlineDate: 'None specified',
+              notarizationRequired: 'No',
+              instructions: String(data.instructions || 'None'),
+              files: encodedFiles
+            })
           });
-          const json = await res.json().catch(function () { return null; });
-          if (!res.ok || (json && json.success !== true && json.success !== 'true')) {
-            throw new Error((json && json.message) || 'Direct upload could not be completed.');
+          const text = await res.text();
+          let parsed = null;
+          try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
+          if (!res.ok || !parsed || parsed.ok !== true) {
+            throw new Error((parsed && parsed.error) || 'Upload could not be completed.');
           }
           feedback.innerHTML =
-            '<div class="alert-box alert-ok"><strong>Sent (' + esc(ref) + ')!</strong> Your service request and documents have been forwarded directly to ${escapeHtml(BUSINESS_INFO.email)}.</div>';
+            '<div class="alert-box alert-ok"><strong>Sent (' + esc(ref) + ')!</strong> Your service request and documents (labeled with Form ID ' + esc(ref) + ') have been forwarded directly to ${escapeHtml(BUSINESS_INFO.email)}.</div>';
           form.reset();
         } catch (err) {
           feedback.innerHTML =
-            '<div class="alert-box alert-error">' + esc(err && err.message ? err.message : 'Upload failed.') +
-            ' <a href="' + esc(mailto) + '" style="font-weight:700; text-decoration:underline; color:#fff;">Click here to send via email instead.</a></div>';
+            '<div class="alert-box alert-error">Direct upload could not be completed right now. ' +
+            '<a href="' + esc(mailto) + '" style="font-weight:700; text-decoration:underline; color:#fff;">Click here to send via email instead.</a></div>';
         } finally {
           directSubmitBtn.disabled = false;
           directSubmitBtn.textContent = 'Submit & Forward Documents';

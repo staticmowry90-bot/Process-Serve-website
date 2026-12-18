@@ -39,6 +39,7 @@ const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'];
 const MAX_FILES = 5;
 const MAX_DIRECT_TOTAL_BYTES = 10 * 1024 * 1024; // 10 MB combined for direct website upload
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const HAS_DIRECT_UPLOAD = BUSINESS_INFO.directUploadEndpoint.trim().length > 0;
 
 function getTodayLocalDate(): string {
   const now = new Date();
@@ -58,6 +59,19 @@ function generateReferenceId(): string {
   const datePart = getTodayLocalDate().replace(/-/g, '');
   const randomPart = String(Math.floor(1000 + Math.random() * 9000));
   return `CM-${datePart}-${randomPart}`;
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIndex = result.indexOf(',');
+      resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+    };
+    reader.onerror = () => reject(new Error(`Could not read file "${file.name}".`));
+    reader.readAsDataURL(file);
+  });
 }
 
 function validateForm(
@@ -251,7 +265,9 @@ export function DocumentSubmissionForm({
     const combined = [...files, ...incoming];
     const merged = combined.slice(0, MAX_FILES);
     setFiles(merged);
-    const nextErrors = validateForm(values, merged);
+    const nextErrors = validateForm(values, merged, {
+      checkDirectUploadLimit: HAS_DIRECT_UPLOAD,
+    });
     setErrors((prev) => ({
       ...prev,
       files:
@@ -266,7 +282,12 @@ export function DocumentSubmissionForm({
   const removeFile = (index: number) => {
     const nextFiles = files.filter((_, i) => i !== index);
     setFiles(nextFiles);
-    setErrors((prev) => ({ ...prev, files: validateForm(values, nextFiles).files }));
+    setErrors((prev) => ({
+      ...prev,
+      files: validateForm(values, nextFiles, {
+        checkDirectUploadLimit: HAS_DIRECT_UPLOAD,
+      }).files,
+    }));
   };
 
   const totalFileBytes = useMemo(
@@ -312,9 +333,14 @@ export function DocumentSubmissionForm({
     setReceipt(buildReceipt('email'));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    if (!HAS_DIRECT_UPLOAD) {
+      handlePrepareEmail();
+      return;
+    }
 
     setSubmitError(null);
     setHasAttemptedSubmit(true);
@@ -332,7 +358,6 @@ export function DocumentSubmissionForm({
 
     const nextReceipt = buildReceipt('direct');
 
-    // Silently short-circuit automated spam bots that populate the hidden honeypot field
     if (honeypot.trim().length > 0) {
       setReceipt(nextReceipt);
       return;
@@ -341,64 +366,55 @@ export function DocumentSubmissionForm({
     setIsSubmitting(true);
 
     try {
-      const formData = new FormData();
-      formData.append(
-        '_subject',
-        `Process Serving Request (${nextReceipt.referenceId}) — ${values.recipientName} (${values.city}, ${values.state})`
+      const endpoint = BUSINESS_INFO.directUploadEndpoint.trim();
+      const encodedFiles = await Promise.all(
+        files.map(async (file) => ({
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64: await fileToBase64(file),
+        }))
       );
-      formData.append('_replyto', values.email.trim());
-      formData.append('_template', 'table');
-      formData.append('_captcha', 'false');
-      formData.append('_honey', honeypot);
 
-      formData.append('Reference ID', nextReceipt.referenceId);
-      formData.append('Website', `${BUSINESS_INFO.domain} (Operated by ${BUSINESS_INFO.owner})`);
-      formData.append('Contact Name', values.contactName.trim());
-      formData.append('Law Firm / Organization', values.firmName.trim() || 'Individual / Pro Se');
-      formData.append('Client Email', values.email.trim());
-      formData.append('Phone Number', values.phone.trim());
-      formData.append(
-        'Service Turnaround',
-        `${activeTierObj.name} (${activeTierObj.priceLabel} · ${activeTierObj.turnaround})`
-      );
-      formData.append('Document Type', values.documentType);
-      formData.append('Case / Docket Number', values.caseNumber.trim() || 'Not provided');
-      formData.append('Recipient Name', values.recipientName.trim());
-      formData.append(
-        'Service Address',
-        `${values.streetAddress.trim()}, ${values.city.trim()}, ${values.state} ${values.zipCode.trim()}`
-      );
-      formData.append('Coverage Verification', nextReceipt.coverageNote);
-      formData.append('Court / Service Deadline', values.deadlineDate || 'None specified');
-      formData.append(
-        'Notarized Affidavit Required',
-        values.notarizationRequired ? 'Yes' : 'No'
-      );
-      formData.append('Special Instructions', values.instructions.trim() || 'None');
-
-      files.forEach((file, index) => {
-        const fieldName = index === 0 ? 'attachment' : `attachment_${index + 1}`;
-        formData.append(fieldName, file, file.name);
-      });
-
-      const response = await fetch(BUSINESS_INFO.formSubmitEndpoint, {
+      const response = await fetch(endpoint, {
         method: 'POST',
-        body: formData,
+        redirect: 'follow',
         headers: {
-          Accept: 'application/json',
+          'Content-Type': 'text/plain;charset=utf-8',
         },
+        body: JSON.stringify({
+          honeypot,
+          referenceId: nextReceipt.referenceId,
+          submittedAt: nextReceipt.submittedAt,
+          website: `${BUSINESS_INFO.domain} (Operated by ${BUSINESS_INFO.owner})`,
+          contactName: values.contactName.trim(),
+          firmName: values.firmName.trim() || 'Individual / Pro Se',
+          email: values.email.trim(),
+          phone: values.phone.trim(),
+          serviceTier: `${activeTierObj.name} (${activeTierObj.priceLabel} · ${activeTierObj.turnaround})`,
+          documentType: values.documentType,
+          caseNumber: values.caseNumber.trim() || 'Not provided',
+          recipientName: values.recipientName.trim(),
+          serviceAddress: `${values.streetAddress.trim()}, ${values.city.trim()}, ${values.state} ${values.zipCode.trim()}`,
+          coverageNote: nextReceipt.coverageNote,
+          deadlineDate: values.deadlineDate || 'None specified',
+          notarizationRequired: values.notarizationRequired ? 'Yes' : 'No',
+          instructions: values.instructions.trim() || 'None',
+          files: encodedFiles,
+        }),
       });
 
-      const result = (await response.json().catch(() => null)) as {
-        success?: boolean | string;
-        message?: string;
-      } | null;
+      const resultText = await response.text();
+      let parsed: { ok?: boolean; error?: string } | null = null;
+      try {
+        parsed = JSON.parse(resultText) as { ok?: boolean; error?: string };
+      } catch {
+        parsed = null;
+      }
 
-      if (!response.ok || (result?.success !== true && result?.success !== 'true')) {
-        const serverMessage = result?.message?.trim();
+      if (!response.ok || !parsed || parsed.ok !== true) {
         throw new Error(
-          serverMessage ||
-            'Direct website upload could not be completed right now. Please use "Send via Email Instead" below.'
+          parsed?.error ||
+            'Direct upload could not be completed right now. Click "Send via Email Instead" below to email your documents.'
         );
       }
 
@@ -408,7 +424,7 @@ export function DocumentSubmissionForm({
       setSubmitError(
         error instanceof Error
           ? error.message
-          : 'Direct upload could not be completed right now. You can still send your serve using "Send via Email Instead" below.'
+          : 'Direct upload could not be completed right now. Click "Send via Email Instead" below to email your documents.'
       );
     } finally {
       setIsSubmitting(false);
@@ -591,7 +607,7 @@ export function DocumentSubmissionForm({
                 onReset={handleReset}
               />
             ) : (
-              <form onSubmit={handleSubmit} encType="multipart/form-data" noValidate>
+              <form onSubmit={handleSubmit} noValidate>
                 <div className="sr-only" aria-hidden="true">
                   <label htmlFor="field-website-hp">Leave this blank</label>
                   <input
@@ -650,6 +666,7 @@ export function DocumentSubmissionForm({
                       <FieldLabel htmlFor="field-contactName" label="Your Full Name" required />
                       <input
                         id="field-contactName"
+                        name="Contact Name"
                         type="text"
                         required
                         value={values.contactName}
@@ -669,6 +686,7 @@ export function DocumentSubmissionForm({
                       />
                       <input
                         id="field-firmName"
+                        name="Law Firm / Organization"
                         type="text"
                         value={values.firmName}
                         onChange={(e) => updateField('firmName', e.target.value)}
@@ -681,6 +699,7 @@ export function DocumentSubmissionForm({
                       <FieldLabel htmlFor="field-email" label="Email Address" required />
                       <input
                         id="field-email"
+                        name="email"
                         type="email"
                         required
                         value={values.email}
@@ -700,6 +719,7 @@ export function DocumentSubmissionForm({
                       />
                       <input
                         id="field-phone"
+                        name="Phone Number"
                         type="tel"
                         required
                         value={values.phone}
@@ -741,6 +761,7 @@ export function DocumentSubmissionForm({
                       <FieldLabel htmlFor="field-documentType" label="Document Type" />
                       <select
                         id="field-documentType"
+                        name="Document Type"
                         value={values.documentType}
                         onChange={(e) => updateField('documentType', e.target.value)}
                         className={inputClass()}
@@ -761,6 +782,7 @@ export function DocumentSubmissionForm({
                       />
                       <input
                         id="field-caseNumber"
+                        name="Case / Docket Number"
                         type="text"
                         value={values.caseNumber}
                         onChange={(e) => updateField('caseNumber', e.target.value)}
@@ -785,6 +807,7 @@ export function DocumentSubmissionForm({
                       />
                       <input
                         id="field-recipientName"
+                        name="Recipient Name"
                         type="text"
                         required
                         value={values.recipientName}
@@ -804,6 +827,7 @@ export function DocumentSubmissionForm({
                       />
                       <input
                         id="field-deadlineDate"
+                        name="Court / Service Deadline"
                         type="date"
                         min={todayLocalDate}
                         value={values.deadlineDate}
@@ -822,6 +846,7 @@ export function DocumentSubmissionForm({
                       />
                       <input
                         id="field-streetAddress"
+                        name="Service Street Address"
                         type="text"
                         required
                         value={values.streetAddress}
@@ -837,6 +862,7 @@ export function DocumentSubmissionForm({
                       <FieldLabel htmlFor="field-city" label="Town / City" required />
                       <input
                         id="field-city"
+                        name="Town / City"
                         type="text"
                         required
                         value={values.city}
@@ -852,6 +878,7 @@ export function DocumentSubmissionForm({
                       <FieldLabel htmlFor="field-state" label="State" required />
                       <select
                         id="field-state"
+                        name="State"
                         value={values.state}
                         onChange={(e) => updateField('state', e.target.value as 'ME' | 'NH')}
                         className={inputClass()}
@@ -865,6 +892,7 @@ export function DocumentSubmissionForm({
                       <FieldLabel htmlFor="field-zipCode" label="ZIP Code" required />
                       <input
                         id="field-zipCode"
+                        name="ZIP Code"
                         type="text"
                         inputMode="numeric"
                         maxLength={5}
@@ -922,9 +950,10 @@ export function DocumentSubmissionForm({
                       <input
                         ref={fileInputRef}
                         id="field-files"
+                        name="attachments[]"
                         type="file"
                         multiple
-                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,image/png,image/jpeg"
                         onChange={handleFileChange}
                         className="sr-only"
                       />
@@ -935,15 +964,17 @@ export function DocumentSubmissionForm({
                         className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
                       >
                         <Paperclip className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
-                        <span>Attach Court Documents</span>
+                        <span>
+                          {files.length === 0 ? 'Attach Court Documents' : 'Add Another Document'}
+                        </span>
                       </button>
                       <span className="text-xs text-slate-400 tabular-nums">
                         {files.length === 0
-                          ? `Forwarded directly to ${BUSINESS_INFO.email} — or send via email for files over 10 MB`
-                          : `${files.length} file${files.length === 1 ? '' : 's'} attached (${(
+                          ? `Optional — PDF, DOC, DOCX, JPG, or PNG`
+                          : `${files.length} file${files.length === 1 ? '' : 's'} selected (${(
                               totalFileBytes /
                               (1024 * 1024)
-                            ).toFixed(2)} MB / 10 MB)`}
+                            ).toFixed(2)} MB${HAS_DIRECT_UPLOAD ? ' / 10 MB' : ''})`}
                       </span>
                     </div>
                     <FieldError message={errors.files} />
@@ -983,6 +1014,7 @@ export function DocumentSubmissionForm({
                     />
                     <textarea
                       id="field-instructions"
+                      name="Special Instructions"
                       rows={3}
                       value={values.instructions}
                       onChange={(e) => updateField('instructions', e.target.value)}
@@ -1026,15 +1058,17 @@ export function DocumentSubmissionForm({
 
                 <div className="mt-8 pt-6 border-t border-sky-300/15 flex flex-col gap-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3">
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={handlePrepareEmail}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
-                    >
-                      <Mail className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
-                      <span>Send via Email Instead</span>
-                    </button>
+                    {HAS_DIRECT_UPLOAD && (
+                      <button
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={handlePrepareEmail}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
+                      >
+                        <Mail className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
+                        <span>Send via Email Instead</span>
+                      </button>
+                    )}
 
                     <button
                       type="submit"
@@ -1046,10 +1080,15 @@ export function DocumentSubmissionForm({
                           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                           <span>Uploading &amp; Forwarding...</span>
                         </>
-                      ) : (
+                      ) : HAS_DIRECT_UPLOAD ? (
                         <>
                           <Send className="w-4 h-4" aria-hidden="true" />
                           <span>Submit &amp; Forward Documents</span>
+                        </>
+                      ) : (
+                        <>
+                          <Mail className="w-4 h-4" aria-hidden="true" />
+                          <span>Validate &amp; Prepare Email Dispatch</span>
                         </>
                       )}
                     </button>
