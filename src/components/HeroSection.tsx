@@ -122,7 +122,7 @@ export function HeroSection() {
                       Operated by {BUSINESS_INFO.owner}
                     </p>
                     <p className="mt-1 text-xs text-sky-200">
-                      Legal Process Server · GPS with Photo Proof (Body-Cam by Request)
+                      {BUSINESS_INFO.title} · GPS with Photo Proof (Body-Cam by Request)
                     </p>
                   </div>
                 )}

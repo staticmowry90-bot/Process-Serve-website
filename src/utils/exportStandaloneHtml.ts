@@ -290,7 +290,7 @@ export function buildStandaloneSingleFileHtml(): string {
             <div>
               <p class="mono" style="text-align:center; font-size:0.78rem; color:#7DD3FC; margin-bottom:4px;">${escapeHtml(BUSINESS_INFO.domain)}</p>
               <h2>CHRISTOPHER MOWRY</h2>
-              <p class="credential-sub">OPERATED BY ${escapeHtml(BUSINESS_INFO.owner.toUpperCase())} · LEGAL PROCESS SERVER</p>
+              <p class="credential-sub">OPERATED BY ${escapeHtml(BUSINESS_INFO.owner.toUpperCase())} · ${escapeHtml(BUSINESS_INFO.title.toUpperCase())}</p>
             </div>
             <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px 0;">
               <svg viewBox="0 0 120 110" width="128" height="118" fill="none" aria-label="Golden brass Scales of Justice">
@@ -561,7 +561,7 @@ export function buildStandaloneSingleFileHtml(): string {
       <div>
         <strong style="color:#fff; font-family:'Playfair Display',Georgia,serif; font-size:1.1rem;">${escapeHtml(BUSINESS_INFO.domain)}</strong>
         <p style="margin-top:4px; color:var(--gold);">${escapeHtml(BUSINESS_INFO.assumedNameDisclosure)}</p>
-        <p style="margin-top:4px;">Legal Process Server · ${escapeHtml(BUSINESS_INFO.baseLocation)} · ${escapeHtml(BUSINESS_INFO.phoneDisplay)}</p>
+        <p style="margin-top:4px;">${escapeHtml(BUSINESS_INFO.title)} · ${escapeHtml(BUSINESS_INFO.baseLocation)} · ${escapeHtml(BUSINESS_INFO.phoneDisplay)}</p>
       </div>
       <div>&copy; ${new Date().getFullYear()} ${escapeHtml(BUSINESS_INFO.domain)} — Operated by ${escapeHtml(BUSINESS_INFO.owner)}. Southern Maine &amp; Seacoast New Hampshire.</div>
     </div>

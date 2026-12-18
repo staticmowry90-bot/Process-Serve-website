@@ -81,7 +81,7 @@ export function AssetLightboxModal({ asset, onClose }: AssetLightboxModalProps) 
           {asset === 'card' && (
             <img
               src={BUSINESS_INFO.assets.businessCard}
-              alt="Christopher Mowry Legal Process Server official business card"
+              alt="Christopher Mowry Process Server official business card"
               referrerPolicy="no-referrer"
               className="w-full max-h-[68vh] object-contain rounded-lg border border-[#DFC38C]/35 shadow-2xl"
             />

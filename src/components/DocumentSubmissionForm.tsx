@@ -416,7 +416,7 @@ export function DocumentSubmissionForm({
                 >
                   <img
                     src={BUSINESS_INFO.assets.businessCard}
-                    alt="Christopher Mowry Legal Process Server business card"
+                    alt="Christopher Mowry Process Server business card"
                     referrerPolicy="no-referrer"
                     className="w-full h-auto block transition-transform duration-200 group-hover:scale-[1.03]"
                   />

@@ -56,7 +56,7 @@ export const BUSINESS_INFO = {
   brandName: 'Southern Maine Process Serve',
   domain: 'SouthernMaineProcessServe.com',
   owner: 'Christopher Mowry',
-  title: 'Legal Process Server',
+  title: 'Process Server',
   assumedNameDisclosure:
     'SouthernMaineProcessServe.com is operated by Christopher Mowry.',
   callScreeningShort:
@@ -71,7 +71,7 @@ export const BUSINESS_INFO = {
   email: 'staticmowry90@gmail.com',
   emailHref: 'mailto:staticmowry90@gmail.com',
   googleReviewSearchUrl:
-    'https://www.google.com/maps/search/?api=1&query=Christopher+Mowry+Legal+Process+Server+Hollis+Center+ME+04042',
+    'https://www.google.com/maps/search/?api=1&query=Christopher+Mowry+Process+Server+Hollis+Center+ME+04042',
   assets: {
     networkMeshBg: '/src/assets/images/glossy_network_mesh_bg_1797463759780.jpg',
     scalesHero: '/src/assets/images/scales_brass_glossy_1797463760564.jpg',
