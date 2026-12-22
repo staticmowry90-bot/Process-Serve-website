@@ -8,6 +8,7 @@ import {
   WHY_FIRMS_SWITCH,
   type ServiceTier,
 } from '../data/processServingData';
+import { VerificationFlowGraphic } from './VerificationFlowGraphic';
 
 interface ServicesAndPricingProps {
   selectedTier: ServiceTier['id'];
@@ -47,6 +48,11 @@ export function ServicesAndPricing({
               Every serve is handled personally from initial intake to notarized or typed
               Return of Service—providing verifiable field records that withstand scrutiny.
             </p>
+          </div>
+
+          {/* Interactive 4-Stage Court-Ready Verification Pipeline */}
+          <div className="mb-10 lg:mb-12">
+            <VerificationFlowGraphic />
           </div>
 
           {/* Asymmetric 2-column editorial grid */}
@@ -119,7 +125,7 @@ export function ServicesAndPricing({
             <div className="lg:col-span-7 gloss-surface rounded-xl p-5 sm:p-9">
               <div className="pb-6 border-b border-sky-300/15">
                 <h3 className="font-serif text-2xl font-bold text-white">
-                  Why Law Firms Switch to Christopher Mowry
+                  Why Law Firms Switch
                 </h3>
                 <p className="mt-2 text-sm text-slate-300">
                   Faster affidavits, verifiable evidence in the field, and direct accountability
@@ -153,14 +159,14 @@ export function ServicesAndPricing({
       {/* Turnaround Times & Flat-Rate Pricing */}
       <section
         id="turnaround"
-        className="relative py-16 lg:py-24 bg-[#061224] border-b border-sky-300/15"
+        className="relative overflow-hidden py-16 lg:py-24 bg-[#061224] tech-grid-bg border-b border-sky-300/15"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 70%)',
+              'radial-gradient(ellipse 65% 50% at 50% 0%, rgba(14, 165, 233, 0.16) 0%, transparent 70%)',
           }}
         />
         <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6">
@@ -188,16 +194,20 @@ export function ServicesAndPricing({
               return (
                 <div
                   key={tier.id}
-                  className={`flex flex-col justify-between rounded-xl p-6 sm:p-7 transition-transform duration-150 ${
+                  className={`flex flex-col justify-between rounded-xl p-6 sm:p-7 transition-transform duration-200 hover:-translate-y-0.5 ${
                     isFeatured ? 'gloss-surface-featured' : 'gloss-surface'
                   }`}
                 >
                   <div>
                     {/* Quiet unboxed kicker metadata */}
-                    <div className="flex items-center justify-between text-xs font-semibold mb-4">
-                      <span className="tabular-nums text-sky-300">{tier.turnaround}</span>
+                    <div className="flex items-start justify-between gap-2.5 text-xs font-semibold mb-4">
+                      <span className="tabular-nums text-sky-300 leading-snug">
+                        {tier.turnaround}
+                      </span>
                       {tier.highlight && (
-                        <span className="text-[#DFC38C]">{tier.highlight}</span>
+                        <span className="text-[#DFC38C] shrink-0 leading-snug">
+                          {tier.highlight}
+                        </span>
                       )}
                     </div>
 
@@ -238,10 +248,12 @@ export function ServicesAndPricing({
                     <button
                       type="button"
                       onClick={() => handleChooseTier(tier.id)}
-                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-md whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
-                        isFeatured || isSelected
-                          ? 'gloss-btn-primary text-white'
-                          : 'gloss-btn-secondary text-sky-100'
+                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-lg whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+                        isSelected
+                          ? 'gloss-btn-gold'
+                          : isFeatured
+                            ? 'gloss-btn-primary gloss-btn-shine text-white'
+                            : 'gloss-btn-secondary text-sky-100'
                       }`}
                     >
                       {isSelected && (

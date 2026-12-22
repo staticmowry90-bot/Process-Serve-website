@@ -12,7 +12,7 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="py-16 lg:py-24 bg-[#061224] border-b border-sky-300/15"
+      className="py-16 lg:py-24 bg-[#061224] tech-grid-bg border-b border-sky-300/15"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -32,12 +32,12 @@ export function FaqSection() {
             </div>
 
             <div className="pt-5 border-t border-sky-300/15">
-              <p className="text-xs font-medium text-slate-400">
+              <p className="text-xs font-medium text-slate-400 mb-3">
                 Have a time-sensitive court deadline?
               </p>
               <a
                 href={BUSINESS_INFO.phoneHref}
-                className="mt-1.5 inline-flex items-center gap-2 text-sm font-semibold text-sky-200 hover:text-white transition-colors tabular-nums"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-lg tabular-nums whitespace-nowrap"
               >
                 <Phone className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
                 <span>Call or Text {BUSINESS_INFO.phoneDisplay}</span>

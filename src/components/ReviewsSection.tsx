@@ -197,7 +197,7 @@ export function ReviewsSection() {
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full sm:w-auto">
+          <div className="flex items-center shrink-0 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => {
@@ -206,21 +206,11 @@ export function ReviewsSection() {
                 setSubmittedNotice(null);
               }}
               aria-expanded={showForm}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 text-sm font-semibold text-white gloss-btn-primary rounded-lg whitespace-nowrap"
             >
               <MessageSquarePlus className="w-4 h-4" aria-hidden="true" />
               <span>{showForm ? 'Close Review Form' : 'Leave a Review Here'}</span>
             </button>
-
-            <a
-              href={BUSINESS_INFO.googleReviewSearchUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
-            >
-              <span>View / Review on Google</span>
-              <ExternalLink className="w-3.5 h-3.5 text-[#DFC38C]" aria-hidden="true" />
-            </a>
           </div>
         </div>
 
@@ -371,9 +361,9 @@ export function ReviewsSection() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap"
+                  className="px-5 py-2.5 text-sm font-semibold gloss-btn-gold rounded-lg whitespace-nowrap"
                 >
-                  Post Review
+                  <span>Post Review</span>
                 </button>
               </div>
             </form>
@@ -401,9 +391,9 @@ export function ReviewsSection() {
                 href={BUSINESS_INFO.googleReviewSearchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-lg whitespace-nowrap"
               >
-                <span>Open Google Listing</span>
+                <span>View / Review on Google</span>
                 <ExternalLink className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
               </a>
             </div>
@@ -417,19 +407,9 @@ export function ReviewsSection() {
                 </p>
                 <p className="mt-2 text-sm text-slate-300 leading-relaxed max-w-lg">
                   Recently used {BUSINESS_INFO.owner} for process serving in Southern Maine
-                  or Seacoast New Hampshire? Leave your review directly on this page so
-                  attorneys and clients know what to expect.
+                  or Seacoast New Hampshire? Use the &ldquo;Leave a Review Here&rdquo; button
+                  above to share your experience directly on this page.
                 </p>
-                <div className="mt-5">
-                  <button
-                    type="button"
-                    onClick={() => setShowForm(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap"
-                  >
-                    <MessageSquarePlus className="w-4 h-4" aria-hidden="true" />
-                    <span>Write a Review</span>
-                  </button>
-                </div>
               </div>
             ) : (
               websiteReviews.map((review) => (

@@ -84,29 +84,6 @@ export const BUSINESS_INFO = {
   },
 } as const;
 
-export const KEY_METRICS = [
-  {
-    value: 'Same-Day',
-    label: 'Affidavit Return',
-    detail: 'Typed proof of service emailed the same day',
-  },
-  {
-    value: '$100 Flat',
-    label: 'Standard Service',
-    detail: '3 attempts within 5 days, no mileage fees',
-  },
-  {
-    value: 'GPS + Photo',
-    label: 'Verified Attempts',
-    detail: 'GPS & photo proof on every serve; body-cam by request',
-  },
-  {
-    value: '0 Fees',
-    label: 'Zero Mileage Add-Ons',
-    detail: 'Flat rate anywhere in our 1 hr 30 min area',
-  },
-] as const;
-
 export const EVERY_SERVICE_INCLUDES = [
   'GPS-stamped attempt log with exact date, time, and coordinates',
   'Time-stamped photo documentation on every attempt (body-cam available by request)',
@@ -159,13 +136,13 @@ export const SERVICE_TIERS: ServiceTier[] = [
     name: 'Standard Service',
     price: 100,
     priceLabel: '$100 Flat',
-    turnaround: 'Up to 5 Days',
+    turnaround: 'First Attempt Within the First 5 Days',
     attempts: '3 Diligent Attempts',
     highlight: 'Most Common',
     description:
       'Reliable multi-window service across morning, afternoon, and evening hours with zero mileage surcharges anywhere in our coverage area.',
     deliverables: [
-      '3 attempts over up to 5 days',
+      'First attempt within the first 5 days (3 diligent attempts)',
       'GPS-stamped log + photo proof (body-cam by request)',
       'Typed affidavit emailed same day',
       'Text or email update after every attempt',
@@ -181,7 +158,7 @@ export const SERVICE_TIERS: ServiceTier[] = [
     description:
       'Expedited routing for approaching hearing dates, statutory deadlines, and time-sensitive witness subpoenas.',
     deliverables: [
-      'Priority first attempt within 24–48 hours',
+      'Priority service within 24–48 hours',
       'GPS-stamped log + photo proof (body-cam by request)',
       'Same-day typed affidavit return on completion',
       'Direct status alerts to attorney or paralegal',
@@ -192,7 +169,7 @@ export const SERVICE_TIERS: ServiceTier[] = [
     name: 'Same-Day / Emergency',
     price: 200,
     priceLabel: '$200 Flat',
-    turnaround: 'Same-Day Dispatch',
+    turnaround: 'Same Day',
     attempts: 'Immediate Field Action',
     description:
       'Dedicated urgent deployment for emergency motions, immediate court deadlines, and short-notice appearances.',
@@ -539,7 +516,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'mileage-fees',
     question: 'Are there any mileage fees or hidden printing surcharges?',
     answer:
-      'No mileage fees apply anywhere inside the listed 1 hour 30 minute coverage zone across Maine and New Hampshire. Standard Service is $100 flat, Rush Service (24–48 hrs) is $150 flat, and Same-Day / Emergency Service is $200 flat.',
+      'No mileage fees apply anywhere inside the listed 1 hour 30 minute coverage zone across Maine and New Hampshire. Standard Service is $100 flat, Rush Service (24–48 hours) is $150 flat, and Same-Day / Emergency Service is $200 flat.',
   },
   {
     id: 'affidavit-turnaround',
@@ -575,6 +552,6 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'attempt-schedule',
     question: 'When are Standard Service attempts made?',
     answer:
-      'Standard Service ($100 flat) includes 3 diligent attempts over up to 5 days, intentionally varied across morning, daytime, and evening windows to maximize personal service success—especially for individuals working standard shifts.',
+      'Standard Service ($100 flat) includes a first attempt within the first 5 days and 3 diligent attempts, intentionally varied across morning, daytime, and evening windows to maximize personal service success—especially for individuals working standard shifts.',
   },
 ];

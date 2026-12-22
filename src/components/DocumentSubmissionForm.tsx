@@ -961,7 +961,7 @@ export function DocumentSubmissionForm({
                         ref={fileButtonRef}
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-lg whitespace-nowrap"
                       >
                         <Paperclip className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
                         <span>
@@ -1049,9 +1049,9 @@ export function DocumentSubmissionForm({
                     <button
                       type="button"
                       onClick={handlePrepareEmail}
-                      className="px-3.5 py-2 text-xs font-semibold text-white bg-rose-800/80 hover:bg-rose-700 rounded border border-rose-300/35 whitespace-nowrap shrink-0"
+                      className="px-3.5 py-2 text-xs font-semibold text-white gloss-btn-secondary rounded-lg whitespace-nowrap shrink-0"
                     >
-                      Send via Email Instead
+                      <span>Send via Email Instead</span>
                     </button>
                   </div>
                 )}
@@ -1063,7 +1063,7 @@ export function DocumentSubmissionForm({
                         type="button"
                         disabled={isSubmitting}
                         onClick={handlePrepareEmail}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-lg whitespace-nowrap shrink-0 disabled:opacity-60"
                       >
                         <Mail className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
                         <span>Send via Email Instead</span>
@@ -1073,7 +1073,7 @@ export function DocumentSubmissionForm({
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-70"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 text-sm font-semibold text-white gloss-btn-primary gloss-btn-shine rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-70"
                     >
                       {isSubmitting ? (
                         <>

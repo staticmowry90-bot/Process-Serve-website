@@ -15,7 +15,7 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 h-16 bg-[#040B16]/85 backdrop-blur-xl border-b border-sky-300/15 shadow-[inset_0_-1px_0_rgba(56,189,248,0.08)]">
+    <header className="sticky top-0 z-40 h-16 bg-[#040B16]/88 backdrop-blur-xl border-b border-sky-300/20 shadow-[0_6px_28px_rgba(2,6,23,0.6),inset_0_-1px_0_rgba(56,189,248,0.18)]">
       <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6">
         {/* Zone 1: Brand wordmark with Maine assumed-name operator attribution */}
         <a
@@ -46,13 +46,13 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Zone 3: Single primary action */}
+        {/* Zone 3: Single primary 3D glossy action */}
         <div className="flex items-center gap-3 shrink-0">
           <a
             href="#submit-documents"
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white gloss-btn-primary rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
           >
-            Submit Documents
+            <span>Submit Documents</span>
           </a>
 
           <button
@@ -60,7 +60,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 text-slate-200 hover:text-white rounded-md border border-sky-300/25 bg-white/5 focus-visible:outline-2 focus-visible:outline-sky-400"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 text-slate-100 gloss-btn-secondary rounded-lg focus-visible:outline-2 focus-visible:outline-sky-400"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -69,7 +69,7 @@ export function Navbar() {
 
       {/* Mobile navigation panel */}
       {mobileOpen && (
-        <div className="md:hidden bg-[#061326]/95 backdrop-blur-xl border-b border-sky-300/15 shadow-2xl">
+        <div className="md:hidden bg-[#061326]/95 backdrop-blur-xl border-b border-sky-300/20 shadow-2xl">
           <nav
             aria-label="Mobile navigation"
             className="max-w-[1200px] mx-auto px-6 py-4 flex flex-col gap-1"
@@ -87,9 +87,9 @@ export function Navbar() {
             <a
               href="#submit-documents"
               onClick={() => setMobileOpen(false)}
-              className="mt-3 inline-flex items-center justify-center px-4 py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md"
+              className="mt-3 inline-flex items-center justify-center px-4 py-3 text-sm font-semibold text-white gloss-btn-primary rounded-lg"
             >
-              Submit Documents
+              <span>Submit Documents</span>
             </a>
           </nav>
         </div>

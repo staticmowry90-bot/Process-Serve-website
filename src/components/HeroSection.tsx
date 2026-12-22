@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Phone, ArrowRight, FileText } from 'lucide-react';
-import { BUSINESS_INFO, KEY_METRICS } from '../data/processServingData';
+import { BUSINESS_INFO } from '../data/processServingData';
 import { NetworkBackdrop } from './NetworkBackdrop';
 import { ScalesEmblem } from './ScalesEmblem';
+import { ProofGaugeRings } from './ProofGaugeRings';
 
 export function HeroSection() {
   const [scalesImgError, setScalesImgError] = useState(false);
@@ -28,7 +29,7 @@ export function HeroSection() {
               <span>Hollis Center, ME 04042</span>
             </div>
 
-            <h1 className="font-serif text-[clamp(2rem,5.5vw,3.35rem)] leading-[1.1] font-bold tracking-tight text-white mb-5 max-w-2xl drop-shadow-[0_4px_24px_rgba(14,165,233,0.18)]">
+            <h1 className="font-serif text-[clamp(2rem,5.5vw,3.35rem)] leading-[1.1] font-bold tracking-tight text-white mb-5 max-w-2xl drop-shadow-[0_4px_24px_rgba(14,165,233,0.2)]">
               Legal Process Serving Backed by GPS &amp; Photo Proof.
             </h1>
 
@@ -40,11 +41,11 @@ export function HeroSection() {
               affidavits.
             </p>
 
-            {/* Single Dominant Primary CTA + Quiet Secondary Phone Link */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5 sm:gap-5">
+            {/* 3D Glossy Primary & Secondary CTAs */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5 sm:gap-4">
               <a
                 href="#submit-documents"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold text-white gloss-btn-primary gloss-btn-shine rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
               >
                 <span>Submit Documents for Service</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -52,14 +53,14 @@ export function HeroSection() {
 
               <a
                 href={BUSINESS_INFO.phoneHref}
-                className="inline-flex items-center justify-center sm:justify-start gap-2 py-2.5 sm:py-2 text-sm sm:text-base font-semibold text-sky-200 hover:text-white transition-colors whitespace-nowrap shrink-0 tabular-nums"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm sm:text-base font-semibold text-sky-100 gloss-btn-secondary rounded-lg whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
               >
                 <Phone className="w-4 h-4 text-[#DFC38C]" aria-hidden="true" />
                 <span>Call or Text {BUSINESS_INFO.phoneDisplay}</span>
               </a>
             </div>
 
-            <p className="mt-3 text-xs text-slate-400 max-w-xl leading-relaxed">
+            <p className="mt-3.5 text-xs text-slate-400 max-w-xl leading-relaxed">
               {BUSINESS_INFO.callScreeningShort}
             </p>
 
@@ -86,10 +87,28 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Compact Scales of Justice Visual Aligned with Hero CTA */}
+          {/* Right Column: 50/50 Legal + Hi-Tech Framed Scales of Justice Visual */}
           <div className="lg:col-span-5 flex lg:justify-end">
-            <div className="w-full max-w-[380px] mx-auto lg:mx-0 gloss-surface rounded-xl overflow-hidden">
-              <div className="relative h-[290px] sm:h-[330px] lg:h-[355px] bg-[#030A15]">
+            <div className="relative w-full max-w-[390px] mx-auto lg:mx-0 gloss-surface-featured rounded-xl overflow-hidden">
+              {/* Precision legal-tech corner reticles */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 left-2.5 z-20 w-4 h-4 border-t-2 border-l-2 border-sky-300/55 rounded-tl-sm"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 right-2.5 z-20 w-4 h-4 border-t-2 border-r-2 border-sky-300/55 rounded-tr-sm"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 w-4 h-4 border-b-2 border-l-2 border-[#DFC38C]/60 rounded-bl-sm"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-2.5 right-2.5 z-20 w-4 h-4 border-b-2 border-r-2 border-[#DFC38C]/60 rounded-br-sm"
+              />
+
+              <div className="relative h-[300px] sm:h-[340px] lg:h-[365px] bg-[#030A15]">
                 {!scalesImgError ? (
                   <>
                     <img
@@ -103,12 +122,21 @@ export function HeroSection() {
                       aria-hidden="true"
                       className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#030A15]/92 via-[#030A15]/50 to-transparent"
                     />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#030A15]/95 via-[#030A15]/55 to-transparent"
+                    />
                     <div className="absolute inset-x-0 top-0 p-4 flex flex-col items-center text-center">
-                      <p className="font-serif text-sm sm:text-base font-bold text-white break-all sm:break-normal drop-shadow-[0_2px_10px_rgba(3,10,21,0.7)]">
+                      <p className="font-serif text-sm sm:text-base font-bold text-white break-all sm:break-normal drop-shadow-[0_2px_10px_rgba(3,10,21,0.75)]">
                         {BUSINESS_INFO.domain}
                       </p>
-                      <p className="text-xs font-medium text-[#DFC38C] mt-0.5 drop-shadow-[0_1px_6px_rgba(3,10,21,0.7)]">
+                      <p className="text-xs font-medium text-[#DFC38C] mt-0.5 drop-shadow-[0_1px_6px_rgba(3,10,21,0.75)]">
                         Operated by {BUSINESS_INFO.owner} · {BUSINESS_INFO.title}
+                      </p>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 px-4 py-3 flex items-center justify-center text-center">
+                      <p className="font-mono text-[11px] tracking-wide text-sky-200/90 drop-shadow-[0_1px_6px_rgba(3,10,21,0.9)]">
+                        GPS Coordinates · Photo Proof · Body-Cam by Request
                       </p>
                     </div>
                   </>
@@ -131,17 +159,9 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Full-Width 4-Column Glossy Proof Strip below hero split */}
-        <div className="mt-8 sm:mt-10 gloss-surface rounded-xl px-5 py-5 sm:px-7 sm:py-6 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8">
-          {KEY_METRICS.map((metric) => (
-            <div key={metric.label}>
-              <p className="font-serif text-2xl sm:text-3xl font-bold text-white tabular-nums">
-                {metric.value}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-sky-300">{metric.label}</p>
-              <p className="mt-1 text-sm text-slate-300 leading-snug">{metric.detail}</p>
-            </div>
-          ))}
+        {/* Animated Radial Proof Dials Strip below hero split */}
+        <div className="mt-8 sm:mt-10">
+          <ProofGaugeRings />
         </div>
       </div>
     </section>

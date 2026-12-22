@@ -1,6 +1,6 @@
 {
   "name": "Christopher Mowry — Legal Process Serving",
-  "description": "Professional legal process serving across Southern Maine and Seacoast New Hampshire with GPS-stamped photo and body-cam verification, flat-rate pricing, and same-day affidavits.",
+  "description": "Professional legal process serving across Southern Maine and Seacoast New Hampshire with GPS-stamped photo proof (body-cam available by request), flat-rate pricing, and same-day affidavits.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

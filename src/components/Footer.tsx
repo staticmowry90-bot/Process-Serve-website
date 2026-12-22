@@ -1,14 +1,9 @@
-import { Download, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { BUSINESS_INFO, NAV_LINKS } from '../data/processServingData';
 import { ScalesEmblem } from './ScalesEmblem';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-
-  const handleDownloadStandalone = async () => {
-    const { downloadStandaloneHtml } = await import('../utils/exportStandaloneHtml');
-    downloadStandaloneHtml();
-  };
 
   return (
     <footer className="bg-[#030812] text-slate-300 border-t border-sky-300/15">
@@ -67,10 +62,10 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Resources & Single-File Export */}
+          {/* Column 3: Resources & Reference */}
           <div className="md:col-span-4">
             <p className="text-xs font-semibold text-[#DFC38C] mb-3">
-              Downloads &amp; Reference
+              Resources &amp; Reference
             </p>
             <div className="space-y-2.5">
               <a
@@ -82,18 +77,9 @@ export function Footer() {
                 <FileText className="w-4 h-4 text-[#DFC38C] shrink-0" aria-hidden="true" />
                 <span>Coverage Areas &amp; ZIP Codes (PDF)</span>
               </a>
-
-              <button
-                type="button"
-                onClick={handleDownloadStandalone}
-                className="w-full sm:w-auto mt-2 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 text-xs font-semibold text-white gloss-btn-secondary rounded-md whitespace-nowrap"
-              >
-                <Download className="w-3.5 h-3.5 text-[#DFC38C]" aria-hidden="true" />
-                <span>Download Single-File HTML Website</span>
-              </button>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Exports a self-contained single-file HTML, CSS, and JavaScript copy with the
-                glossy dark network theme ready for static hosting.
+                View the complete list of flat-rate Maine and New Hampshire service areas
+                within 1 hour 30 minutes of Hollis Center, ME.
               </p>
             </div>
           </div>

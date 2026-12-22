@@ -200,7 +200,7 @@ export function SubmissionReceipt({
             <button
               type="button"
               onClick={onCopySummary}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold gloss-btn-gold rounded-lg whitespace-nowrap"
             >
               <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{copiedSummary ? 'Copied to Clipboard' : 'Copy Confirmation Summary'}</span>
@@ -208,9 +208,9 @@ export function SubmissionReceipt({
 
             <a
               href={mailtoHref}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md text-center"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-lg text-center"
             >
-              <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Mail className="w-4 h-4 shrink-0 text-[#DFC38C]" aria-hidden="true" />
               <span>Send Additional Files via Email</span>
             </a>
           </>
@@ -218,7 +218,7 @@ export function SubmissionReceipt({
           <>
             <a
               href={mailtoHref}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white gloss-btn-primary rounded-md text-center break-all sm:break-normal"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white gloss-btn-primary gloss-btn-shine rounded-lg text-center break-all sm:break-normal"
             >
               <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Email Intake to {BUSINESS_INFO.email}</span>
@@ -227,9 +227,9 @@ export function SubmissionReceipt({
             <button
               type="button"
               onClick={onCopySummary}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-md whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-sky-100 gloss-btn-secondary rounded-lg whitespace-nowrap"
             >
-              <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Copy className="w-4 h-4 shrink-0 text-[#DFC38C]" aria-hidden="true" />
               <span>{copiedSummary ? 'Copied to Clipboard' : 'Copy Intake Summary'}</span>
             </button>
           </>
