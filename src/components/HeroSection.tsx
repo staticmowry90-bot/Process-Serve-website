@@ -1,13 +1,10 @@
-import { useState } from 'react';
 import { Phone, ArrowRight, FileText } from 'lucide-react';
 import { BUSINESS_INFO } from '../data/processServingData';
 import { NetworkBackdrop } from './NetworkBackdrop';
-import { ScalesEmblem } from './ScalesEmblem';
 import { ProofGaugeRings } from './ProofGaugeRings';
+import { ScalesBinaryOverlay } from './ScalesBinaryOverlay';
 
 export function HeroSection() {
-  const [scalesImgError, setScalesImgError] = useState(false);
-
   return (
     <section
       id="top"
@@ -87,7 +84,7 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: 50/50 Legal + Hi-Tech Framed Scales of Justice Visual */}
+          {/* Right Column: 50/50 Legal + Hi-Tech Scales of Justice Graphic */}
           <div className="lg:col-span-5 flex lg:justify-end">
             <div className="relative w-full max-w-[390px] mx-auto lg:mx-0 gloss-surface-featured rounded-xl overflow-hidden">
               {/* Precision legal-tech corner reticles */}
@@ -109,51 +106,29 @@ export function HeroSection() {
               />
 
               <div className="relative h-[300px] sm:h-[340px] lg:h-[365px] bg-[#030A15]">
-                {!scalesImgError ? (
-                  <>
-                    <img
-                      src={BUSINESS_INFO.assets.scalesHero}
-                      alt="Glowing cyan digital wireframe Scales of Justice graphic over a dark hi-tech legal data grid"
-                      referrerPolicy="no-referrer"
-                      onError={() => setScalesImgError(true)}
-                      className="w-full h-full object-cover object-[72%_center]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#030A15]/92 via-[#030A15]/50 to-transparent"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#030A15]/95 via-[#030A15]/55 to-transparent"
-                    />
-                    <div className="absolute inset-x-0 top-0 p-4 flex flex-col items-center text-center">
-                      <p className="font-serif text-sm sm:text-base font-bold text-white break-all sm:break-normal drop-shadow-[0_2px_10px_rgba(3,10,21,0.75)]">
-                        {BUSINESS_INFO.domain}
-                      </p>
-                      <p className="text-xs font-medium text-[#DFC38C] mt-0.5 drop-shadow-[0_1px_6px_rgba(3,10,21,0.75)]">
-                        Operated by {BUSINESS_INFO.owner} · {BUSINESS_INFO.title}
-                      </p>
-                    </div>
-                    <div className="absolute inset-x-0 bottom-0 px-4 py-3 flex items-center justify-center text-center">
-                      <p className="font-mono text-[11px] tracking-wide text-sky-200/90 drop-shadow-[0_1px_6px_rgba(3,10,21,0.9)]">
-                        GPS Coordinates · Photo Proof · Body-Cam by Request
-                      </p>
-                    </div>
-                  </>
-                ) : (
-                  <div className="w-full h-full p-8 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#071D38] to-[#040B16]">
-                    <ScalesEmblem className="w-16 h-16 mb-3" />
-                    <p className="font-serif text-base font-bold text-[#DFC38C] break-all">
-                      {BUSINESS_INFO.domain}
-                    </p>
-                    <p className="mt-1 text-xs font-medium text-white">
-                      Operated by {BUSINESS_INFO.owner}
-                    </p>
-                    <p className="mt-1 text-xs text-sky-200">
-                      {BUSINESS_INFO.title} · GPS with Photo Proof (Body-Cam by Request)
-                    </p>
-                  </div>
-                )}
+                <ScalesBinaryOverlay />
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#030A15]/90 via-[#030A15]/45 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#030A15]/95 via-[#030A15]/50 to-transparent"
+                />
+                <div className="pointer-events-none absolute inset-x-0 top-0 p-4 flex flex-col items-center text-center">
+                  <p className="font-serif text-sm sm:text-base font-bold text-white break-all sm:break-normal drop-shadow-[0_2px_10px_rgba(3,10,21,0.75)]">
+                    {BUSINESS_INFO.domain}
+                  </p>
+                  <p className="text-xs font-medium text-[#DFC38C] mt-0.5 drop-shadow-[0_1px_6px_rgba(3,10,21,0.75)]">
+                    Operated by {BUSINESS_INFO.owner} · {BUSINESS_INFO.title}
+                  </p>
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 px-4 py-3 flex items-center justify-center text-center">
+                  <p className="font-mono text-[11px] tracking-wide text-sky-200/90 drop-shadow-[0_1px_6px_rgba(3,10,21,0.9)]">
+                    GPS Coordinates · Photo Proof · Body-Cam by Request
+                  </p>
+                </div>
               </div>
             </div>
           </div>
