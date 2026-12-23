@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "PageView": {
+      "title": "Page View Event",
+      "description": "An anonymous, append-only page visit record containing zero personally identifiable information (PII) for aggregate traffic analytics.",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "description": "Anonymous browser-local random identifier used only to estimate unique visitors."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Anonymous per-tab session identifier."
+        },
+        "path": {
+          "type": "string",
+          "description": "Visited site path and optional section hash."
+        },
+        "referrer": {
+          "type": "string",
+          "description": "Sanitized referrer hostname or 'direct'."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "mobile", "tablet"],
+          "description": "Coarse device category detected from viewport/user-agent."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local calendar date bucket in YYYY-MM-DD format."
+        },
+        "screenBucket": {
+          "type": "string",
+          "enum": ["mobile", "tablet", "laptop", "desktop"],
+          "description": "Coarse screen width bucket."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned timestamp of the page view."
+        }
+      },
+      "required": [
+        "visitorId",
+        "sessionId",
+        "path",
+        "referrer",
+        "deviceType",
+        "dateKey",
+        "screenBucket",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Explicitly authorized owner/administrator record for reading website analytics.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified administrator email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Fixed administrator role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the admin record was created."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/page_views/{viewId}": {
+      "schema": {
+        "$ref": "#/entities/PageView"
+      },
+      "description": "Append-only anonymous webpage view events. Public visitors may create strictly schema-validated events; only verified site admins may read, list, or delete events."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Read-only admin roster keyed by Firebase Auth UID for role-based access control."
+    }
+  }
+}

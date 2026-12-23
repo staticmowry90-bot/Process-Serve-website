@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { LiveCoverageShowcase } from './components/LiveCoverageShowcase';
@@ -9,6 +9,9 @@ import { ReviewsSection } from './components/ReviewsSection';
 import { DocumentSubmissionForm } from './components/DocumentSubmissionForm';
 import { Footer } from './components/Footer';
 import { AssetLightboxModal } from './components/AssetLightboxModal';
+import { AnalyticsDashboardModal } from './components/AnalyticsDashboardModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { trackPageView } from './utils/analyticsTracker';
 import type { ServiceTier } from './data/processServingData';
 
 export default function App() {
@@ -21,6 +24,28 @@ export default function App() {
   } | null>(null);
   const [formOpenNonce, setFormOpenNonce] = useState(0);
   const [modalAsset, setModalAsset] = useState<'card' | 'flyer' | null>(null);
+  const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
+
+  useEffect(() => {
+    void trackPageView();
+
+    const syncAnalyticsHash = () => {
+      if (window.location.hash === '#analytics') {
+        setIsAnalyticsOpen(true);
+      }
+    };
+
+    syncAnalyticsHash();
+    window.addEventListener('hashchange', syncAnalyticsHash);
+    return () => window.removeEventListener('hashchange', syncAnalyticsHash);
+  }, []);
+
+  const handleCloseAnalytics = () => {
+    setIsAnalyticsOpen(false);
+    if (window.location.hash === '#analytics') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
 
   const handleSelectTierFromPricing = (tierId: ServiceTier['id']) => {
     setSelectedTier(tierId);
@@ -45,46 +70,50 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#040B16] text-slate-100 overflow-x-clip">
-      <Navbar />
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-[#040B16] text-slate-100 overflow-x-clip">
+        <Navbar />
 
-      <main className="flex-1">
-        <HeroSection />
+        <main className="flex-1">
+          <HeroSection />
 
-        <LiveCoverageShowcase
-          selectedCountyId={selectedCountyId}
-          onSelectCountyAndJump={handleSelectCountyAndJump}
-          onClearCountySelection={() => setSelectedCountyId(null)}
-          onJumpToCoverage={scrollToCoverageDirectory}
-        />
+          <LiveCoverageShowcase
+            selectedCountyId={selectedCountyId}
+            onSelectCountyAndJump={handleSelectCountyAndJump}
+            onClearCountySelection={() => setSelectedCountyId(null)}
+            onJumpToCoverage={scrollToCoverageDirectory}
+          />
 
-        <ServicesAndPricing
-          selectedTier={selectedTier}
-          onSelectTier={handleSelectTierFromPricing}
-        />
+          <ServicesAndPricing
+            selectedTier={selectedTier}
+            onSelectTier={handleSelectTierFromPricing}
+          />
 
-        <CoverageSection
-          selectedCountyId={selectedCountyId}
-          onSelectCounty={setSelectedCountyId}
-          onUseLocationInForm={handleUseLocation}
-        />
+          <CoverageSection
+            selectedCountyId={selectedCountyId}
+            onSelectCounty={setSelectedCountyId}
+            onUseLocationInForm={handleUseLocation}
+          />
 
-        <FaqSection />
+          <FaqSection />
 
-        <ReviewsSection />
+          <ReviewsSection />
 
-        <DocumentSubmissionForm
-          selectedTier={selectedTier}
-          onChangeTier={setSelectedTier}
-          prefilledLocation={prefilledLocation}
-          formOpenNonce={formOpenNonce}
-          onOpenAssetModal={setModalAsset}
-        />
-      </main>
+          <DocumentSubmissionForm
+            selectedTier={selectedTier}
+            onChangeTier={setSelectedTier}
+            prefilledLocation={prefilledLocation}
+            formOpenNonce={formOpenNonce}
+            onOpenAssetModal={setModalAsset}
+          />
+        </main>
 
-      <Footer />
+        <Footer onOpenAnalytics={() => setIsAnalyticsOpen(true)} />
 
-      <AssetLightboxModal asset={modalAsset} onClose={() => setModalAsset(null)} />
-    </div>
+        <AssetLightboxModal asset={modalAsset} onClose={() => setModalAsset(null)} />
+
+        <AnalyticsDashboardModal isOpen={isAnalyticsOpen} onClose={handleCloseAnalytics} />
+      </div>
+    </ErrorBoundary>
   );
 }

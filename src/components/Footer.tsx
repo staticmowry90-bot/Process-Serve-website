@@ -1,8 +1,12 @@
-import { FileText } from 'lucide-react';
+import { BarChart3, FileText } from 'lucide-react';
 import { BUSINESS_INFO, NAV_LINKS } from '../data/processServingData';
 import { ScalesEmblem } from './ScalesEmblem';
 
-export function Footer() {
+interface FooterProps {
+  onOpenAnalytics?: () => void;
+}
+
+export function Footer({ onOpenAnalytics }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -86,10 +90,22 @@ export function Footer() {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-400">
-          <p>
-            &copy; {currentYear} {BUSINESS_INFO.domain} — Operated by {BUSINESS_INFO.owner}. All
-            rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <p>
+              &copy; {currentYear} {BUSINESS_INFO.domain} — Operated by {BUSINESS_INFO.owner}. All
+              rights reserved.
+            </p>
+            {onOpenAnalytics && (
+              <button
+                type="button"
+                onClick={onOpenAnalytics}
+                className="inline-flex items-center gap-1.5 text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
+              >
+                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Owner Analytics</span>
+              </button>
+            )}
+          </div>
           <p className="sm:text-right max-w-xl">
             Disclosure: {BUSINESS_INFO.assumedNameDisclosure} Incoming phone calls may be
             answered by an AI assistant to filter spam and scam calls. We provide civil legal
