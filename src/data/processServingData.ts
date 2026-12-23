@@ -77,6 +77,7 @@ export const BUSINESS_INFO = {
     'https://www.google.com/maps/search/?api=1&query=Christopher+Mowry+Process+Server+Hollis+Center+ME+04042',
   assets: {
     networkMeshBg: '/src/assets/images/glossy_network_mesh_bg_1797463759780.jpg',
+    cityGridBg: '/assets/aistudio/watermarked_img_5028723418852966876_8420f11b.webp',
     scalesHero: '/assets/aistudio/AI-law_01131b39.webp',
     businessCard: '/assets/aistudio/Business_card_c4ee96ea.jpg',
     legalDeskScene: '/src/assets/images/legal_service_desk_scene_1797463761590.jpg',

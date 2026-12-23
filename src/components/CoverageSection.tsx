@@ -66,7 +66,7 @@ export function CoverageSection({
       id="coverage"
       className="relative overflow-hidden py-16 lg:py-24 bg-[#040B16] border-b border-sky-300/15"
     >
-      <NetworkBackdrop variant="subtle" />
+      <NetworkBackdrop variant="cityGrid" />
 
       <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6">
         {/* Section Heading */}

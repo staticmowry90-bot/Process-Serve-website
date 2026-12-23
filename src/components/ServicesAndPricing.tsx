@@ -9,6 +9,7 @@ import {
   type ServiceTier,
 } from '../data/processServingData';
 import { VerificationFlowGraphic } from './VerificationFlowGraphic';
+import { NetworkBackdrop } from './NetworkBackdrop';
 
 interface ServicesAndPricingProps {
   selectedTier: ServiceTier['id'];
@@ -34,9 +35,10 @@ export function ServicesAndPricing({
       {/* Services Overview & Why Firms Switch */}
       <section
         id="services"
-        className="relative py-16 lg:py-24 bg-[#040B16] border-b border-sky-300/15"
+        className="relative overflow-hidden py-16 lg:py-24 bg-[#040B16] border-b border-sky-300/15"
       >
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+        <NetworkBackdrop variant="cityGrid" />
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-12 lg:mb-16">
             <p className="text-sm font-semibold text-[#DFC38C] tracking-wide mb-2">
               Services &amp; Court-Ready Proof

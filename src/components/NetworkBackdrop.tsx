@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { BUSINESS_INFO } from '../data/processServingData';
 
 interface NetworkBackdropProps {
-  variant?: 'hero' | 'subtle';
+  variant?: 'hero' | 'subtle' | 'cityGrid';
 }
 
 export function NetworkBackdrop({ variant = 'hero' }: NetworkBackdropProps) {
@@ -11,6 +11,36 @@ export function NetworkBackdrop({ variant = 'hero' }: NetworkBackdropProps) {
   const cyanGradId = `${uid}-cyan`;
   const goldGradId = `${uid}-gold`;
   const isHero = variant === 'hero';
+
+  if (variant === 'cityGrid') {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+      >
+        {!imgFailed && (
+          <img
+            src={BUSINESS_INFO.assets.cityGridBg}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.34]"
+          />
+        )}
+
+        {/* Left-weighted readability scrim + smooth top/bottom section feathering */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `
+              linear-gradient(180deg, rgba(4, 11, 22, 0.96) 0%, rgba(4, 11, 22, 0.35) 22%, rgba(4, 11, 22, 0.42) 76%, rgba(4, 11, 22, 0.97) 100%),
+              linear-gradient(95deg, rgba(4, 11, 22, 0.88) 0%, rgba(4, 11, 22, 0.72) 44%, rgba(4, 11, 22, 0.38) 82%, rgba(4, 11, 22, 0.62) 100%)
+            `,
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div

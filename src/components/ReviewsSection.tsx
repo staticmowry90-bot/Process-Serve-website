@@ -12,6 +12,7 @@ import {
   SERVICE_TIERS,
   type ClientReview,
 } from '../data/processServingData';
+import { NetworkBackdrop } from './NetworkBackdrop';
 
 const STORAGE_KEY = 'cm_process_serving_website_reviews_v1';
 
@@ -152,16 +153,9 @@ export function ReviewsSection() {
   return (
     <section
       id="reviews"
-      className="relative py-16 lg:py-24 bg-[#040B16] border-b border-sky-300/15"
+      className="relative overflow-hidden py-16 lg:py-24 bg-[#040B16] border-b border-sky-300/15"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 55% 45% at 85% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 65%), radial-gradient(ellipse 50% 45% at 15% 80%, rgba(14, 165, 233, 0.1) 0%, transparent 65%)',
-        }}
-      />
+      <NetworkBackdrop variant="cityGrid" />
 
       <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-10">

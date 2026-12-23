@@ -17,7 +17,6 @@ import {
   lookupCoverage,
   type ServiceTier,
 } from '../data/processServingData';
-import { NetworkBackdrop } from './NetworkBackdrop';
 import {
   SubmissionReceipt,
   buildPlainTextSummary,
@@ -493,8 +492,6 @@ export function DocumentSubmissionForm({
       id="submit-documents"
       className="relative overflow-hidden py-16 lg:py-24 bg-[#040B16]"
     >
-      <NetworkBackdrop variant="subtle" />
-
       <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
           {/* Left Rail: Direct Contact & Compact Business Card */}
