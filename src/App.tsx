@@ -35,6 +35,15 @@ export default function App() {
       }
     };
 
+    try {
+      if (window.sessionStorage.getItem('smps_reopen_analytics') === '1') {
+        window.sessionStorage.removeItem('smps_reopen_analytics');
+        setIsAnalyticsOpen(true);
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+
     syncAnalyticsHash();
     window.addEventListener('hashchange', syncAnalyticsHash);
     return () => window.removeEventListener('hashchange', syncAnalyticsHash);

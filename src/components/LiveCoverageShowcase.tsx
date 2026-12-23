@@ -41,7 +41,7 @@ export function LiveCoverageShowcase({
               Live Southern Maine &amp; New Hampshire Coverage Map
             </h2>
             <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">
-              Click any county on the map or coverage bars to jump straight down to its ZIP
+              Click any city or town on the map or coverage bars to jump straight down to its ZIP
               codes, towns, and instant address verifier.
             </p>
           </div>

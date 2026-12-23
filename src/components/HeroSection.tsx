@@ -113,10 +113,10 @@ export function HeroSection() {
                   <>
                     <img
                       src={BUSINESS_INFO.assets.scalesHero}
-                      alt="Polished golden brass Scales of Justice on a white marble pedestal and dark mahogany table illuminated by a deep cyan-blue spotlight"
+                      alt="Glowing cyan digital wireframe Scales of Justice graphic over a dark hi-tech legal data grid"
                       referrerPolicy="no-referrer"
                       onError={() => setScalesImgError(true)}
-                      className="w-full h-full object-cover object-bottom"
+                      className="w-full h-full object-cover object-[72%_center]"
                     />
                     <div
                       aria-hidden="true"

@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  browserPopupRedirectResolver,
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   collection,
   getCountFromServer,
@@ -13,6 +21,7 @@ import {
   BarChart3,
   Calendar,
   Clock,
+  ExternalLink,
   Eye,
   Globe,
   Lock,
@@ -28,6 +37,7 @@ import {
 } from 'lucide-react';
 import {
   ADMIN_EMAIL,
+  FIREBASE_PROJECT_ID,
   OperationType,
   auth,
   db,
@@ -97,6 +107,7 @@ export function AnalyticsDashboardModal({ isOpen, onClose }: AnalyticsDashboardM
   const [user, setUser] = useState<User | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authErrorCode, setAuthErrorCode] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
 
   const [totalAllTimeViews, setTotalAllTimeViews] = useState<number>(0);
@@ -107,6 +118,23 @@ export function AnalyticsDashboardModal({ isOpen, onClose }: AnalyticsDashboardM
   const [rangeDays, setRangeDays] = useState<RangeDays>(14);
   const [hoveredDateKey, setHoveredDateKey] = useState<string | null>(null);
 
+  const isEmbeddedIframe = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  }, []);
+
+  const currentHostname =
+    typeof window !== 'undefined' ? window.location.hostname : '';
+
+  const standaloneAnalyticsUrl = useMemo(() => {
+    if (typeof window === 'undefined') return '#analytics';
+    return `${window.location.origin}${window.location.pathname}${window.location.search}#analytics`;
+  }, []);
+
   const isOwner = Boolean(
     user && user.emailVerified && user.email?.toLowerCase() === ADMIN_EMAIL
   );
@@ -116,6 +144,26 @@ export function AnalyticsDashboardModal({ isOpen, onClose }: AnalyticsDashboardM
       setUser(currentUser);
       setIsAuthReady(true);
     });
+
+    void getRedirectResult(auth, browserPopupRedirectResolver)
+      .then((result) => {
+        if (result?.user) {
+          setUser(result.user);
+          setAuthError(null);
+          setAuthErrorCode(null);
+        }
+      })
+      .catch((error: unknown) => {
+        const code = (error as { code?: string })?.code || '';
+        if (code && code !== 'auth/no-auth-event') {
+          console.error('Redirect sign-in error:', error);
+          setAuthErrorCode(code);
+          setAuthError(
+            `Google sign-in redirect did not complete (${code}). Please try signing in again.`
+          );
+        }
+      });
+
     return () => unsubscribe();
   }, []);
 
@@ -143,12 +191,10 @@ export function AnalyticsDashboardModal({ isOpen, onClose }: AnalyticsDashboardM
     try {
       await waitForInitialPageViewTrack();
       const viewsCollection = collection(db, 'page_views');
-      const [countSnapshot, recentSnapshot] = await Promise.all([
-        getCountFromServer(viewsCollection),
+      const [recentSnapshot, countResult] = await Promise.all([
         getDocs(query(viewsCollection, orderBy('createdAt', 'desc'), limit(500))),
+        getCountFromServer(viewsCollection).catch(() => null),
       ]);
-
-      setTotalAllTimeViews(countSnapshot.data().count);
 
       const parsed: PageViewRecord[] = recentSnapshot.docs.map((docSnap) => {
         const data = docSnap.data();
@@ -174,14 +220,16 @@ export function AnalyticsDashboardModal({ isOpen, onClose }: AnalyticsDashboardM
         };
       });
 
+      setTotalAllTimeViews(countResult ? countResult.data().count : parsed.length);
       setRecords(parsed);
       setLastUpdated(new Date());
     } catch (error) {
+      const errMessage = error instanceof Error ? error.message : String(error);
       try {
         handleFirestoreError(error, OperationType.LIST, 'page_views');
       } catch {
         setLoadError(
-          'Unable to load visitor analytics right now. Verify your connection and owner permissions, then try refreshing.'
+          `Unable to load visitor analytics (${errMessage}). Verify your connection and owner permissions, then try refreshing.`
         );
       }
     } finally {
@@ -195,27 +243,95 @@ export function AnalyticsDashboardModal({ isOpen, onClose }: AnalyticsDashboardM
     }
   }, [isOpen, isOwner, loadAnalytics]);
 
+  const formatAuthError = (error: unknown): { code: string; message: string } => {
+    const errObj = error as { code?: string; message?: string };
+    const code = errObj?.code || 'unknown';
+    const rawMsg = errObj?.message || '';
+
+    if (code === 'auth/unauthorized-domain') {
+      return {
+        code,
+        message: `This domain (${currentHostname || 'current domain'}) is not yet on Firebase's Authorized Domains list. Add "${currentHostname}" in Firebase Console -> Authentication -> Settings -> Authorized domains to enable sign-in here.`,
+      };
+    }
+    if (code === 'auth/popup-blocked') {
+      return {
+        code,
+        message:
+          'Your browser blocked the Google sign-in popup. Allow popups for this site, or open this page in a full browser tab / use redirect sign-in below.',
+      };
+    }
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      return {
+        code,
+        message:
+          'The sign-in popup closed before finishing. If you are on a phone or preview pane, open the page in a full browser tab and try again.',
+      };
+    }
+    if (code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') {
+      return {
+        code,
+        message:
+          'This embedded browser view restricts sign-in storage or popups. Open Analytics in a full browser tab below to sign in.',
+      };
+    }
+    if (code === 'auth/network-request-failed') {
+      return {
+        code,
+        message: 'Network error while contacting Google Sign-In. Check your internet connection and retry.',
+      };
+    }
+    return {
+      code,
+      message: `Google sign-in failed (${code})${rawMsg ? `: ${rawMsg}` : ''}`,
+    };
+  };
+
   const handleGoogleSignIn = async () => {
     setAuthError(null);
+    setAuthErrorCode(null);
     setIsSigningIn(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const credential = await signInWithPopup(
+        auth,
+        googleProvider,
+        browserPopupRedirectResolver
+      );
+      setUser(credential.user);
+      setIsAuthReady(true);
     } catch (error) {
-      const code = (error as { code?: string })?.code || '';
-      if (code === 'auth/popup-closed-by-user') {
-        setAuthError('Sign-in popup was closed before completing.');
-      } else if (code === 'auth/popup-blocked') {
-        setAuthError('Your browser blocked the sign-in popup. Please allow popups for this site and try again.');
-      } else {
-        setAuthError('Could not complete Google sign-in. Please try again.');
-      }
+      console.error('Google popup sign-in failed:', error);
+      const formatted = formatAuthError(error);
+      setAuthErrorCode(formatted.code);
+      setAuthError(formatted.message);
     } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleRedirectSignIn = async () => {
+    setAuthError(null);
+    setAuthErrorCode(null);
+    setIsSigningIn(true);
+    try {
+      try {
+        window.sessionStorage.setItem('smps_reopen_analytics', '1');
+      } catch {
+        // Ignore storage access restrictions
+      }
+      await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+    } catch (error) {
+      console.error('Google redirect sign-in failed:', error);
+      const formatted = formatAuthError(error);
+      setAuthErrorCode(formatted.code);
+      setAuthError(formatted.message);
       setIsSigningIn(false);
     }
   };
 
   const handleSignOut = async () => {
     setAuthError(null);
+    setAuthErrorCode(null);
     setRecords([]);
     setTotalAllTimeViews(0);
     await signOut(auth);
@@ -391,20 +507,66 @@ export function AnalyticsDashboardModal({ isOpen, onClose }: AnalyticsDashboardM
               </p>
 
               {authError && (
-                <div className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-xs text-rose-200 text-left">
-                  {authError}
+                <div className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/35 px-4 py-3 text-xs text-rose-100 text-left space-y-2">
+                  <p className="leading-relaxed">{authError}</p>
+                  {authErrorCode === 'auth/unauthorized-domain' && (
+                    <a
+                      href={`https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-cyan-300 hover:text-cyan-200 font-semibold underline underline-offset-2"
+                    >
+                      <span>Open Firebase Authorized Domains Settings</span>
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={() => void handleGoogleSignIn()}
-                disabled={isSigningIn}
-                className="mt-6 gloss-btn-gold inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-3 text-sm font-bold disabled:opacity-60 cursor-pointer"
-              >
-                <BarChart3 className="w-4 h-4" aria-hidden="true" />
-                <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
-              </button>
+              <div className="mt-6 flex flex-col items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void handleGoogleSignIn()}
+                  disabled={isSigningIn}
+                  className="gloss-btn-gold inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-3 text-sm font-bold disabled:opacity-60 cursor-pointer w-full sm:w-auto"
+                >
+                  <BarChart3 className="w-4 h-4" aria-hidden="true" />
+                  <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
+                </button>
+
+                {isEmbeddedIframe && (
+                  <a
+                    href={standaloneAnalyticsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="gloss-btn-secondary inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold w-full sm:w-auto"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
+                    <span>Open in Full Browser Tab to Sign In</span>
+                  </a>
+                )}
+
+                {!isEmbeddedIframe &&
+                  (authErrorCode === 'auth/popup-blocked' ||
+                    authErrorCode === 'auth/popup-closed-by-user' ||
+                    authErrorCode === 'auth/operation-not-supported-in-this-environment') && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRedirectSignIn()}
+                      disabled={isSigningIn}
+                      className="gloss-btn-secondary inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold cursor-pointer"
+                    >
+                      <span>Use Full-Page Google Sign-In Instead</span>
+                    </button>
+                  )}
+              </div>
+
+              {isEmbeddedIframe && (
+                <p className="mt-4 text-[11px] text-slate-400 leading-relaxed">
+                  Tip: Mobile and embedded preview windows sometimes block Google sign-in popups.
+                  Tap &ldquo;Open in Full Browser Tab to Sign In&rdquo; above for reliable login.
+                </p>
+              )}
             </div>
           ) : !isOwner ? (
             <div className="max-w-md mx-auto py-10 text-center">

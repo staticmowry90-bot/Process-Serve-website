@@ -11,84 +11,159 @@ interface ServiceNetworkCanvasProps {
 
 type LonLat = [number, number];
 
-interface ClusterGeoStyle {
+interface CityNodeGeo {
   id: string;
+  cityLabel: string;
+  countyId: string;
   color: string;
   glow: string;
   lon: number;
   lat: number;
+  labelAlign: CanvasTextAlign;
   labelOffsetX: number;
   labelOffsetY: number;
+  hasSatellites?: boolean;
 }
 
-// Real geographic coordinates (lon, lat) for Hollis Center, Portland, and all 7 covered counties
+// Real geographic coordinates (lon, lat) for Hollis Center home base and key covered cities & towns
 const HUB_GEO: LonLat = [-70.59, 43.62];
-const PORTLAND_GEO: LonLat = [-70.25, 43.66];
 
-const CLUSTER_LAYOUT: Record<string, ClusterGeoStyle> = {
-  'york-me': {
-    id: 'york-me',
-    color: '#38BDF8',
-    glow: 'rgba(56, 189, 248, 0.55)',
-    lon: -70.66,
-    lat: 43.39,
-    labelOffsetX: 16,
-    labelOffsetY: 18,
+const CITY_NODES: CityNodeGeo[] = [
+  {
+    id: 'portland-me',
+    cityLabel: 'Portland, ME',
+    countyId: 'cumberland-me',
+    color: '#60A5FA',
+    glow: 'rgba(96, 165, 250, 0.62)',
+    lon: -70.25,
+    lat: 43.66,
+    labelAlign: 'left',
+    labelOffsetX: 11,
+    labelOffsetY: 4,
+    hasSatellites: true,
   },
-  'cumberland-me': {
-    id: 'cumberland-me',
+  {
+    id: 'brunswick-me',
+    cityLabel: 'Brunswick, ME',
+    countyId: 'cumberland-me',
     color: '#60A5FA',
     glow: 'rgba(96, 165, 250, 0.55)',
-    lon: -70.37,
-    lat: 43.83,
-    labelOffsetX: 8,
-    labelOffsetY: -15,
+    lon: -69.96,
+    lat: 43.91,
+    labelAlign: 'center',
+    labelOffsetX: 0,
+    labelOffsetY: -14,
   },
-  'oxford-me': {
-    id: 'oxford-me',
+  {
+    id: 'biddeford-me',
+    cityLabel: 'Biddeford, ME',
+    countyId: 'york-me',
+    color: '#38BDF8',
+    glow: 'rgba(56, 189, 248, 0.58)',
+    lon: -70.45,
+    lat: 43.49,
+    labelAlign: 'left',
+    labelOffsetX: 10,
+    labelOffsetY: 4,
+  },
+  {
+    id: 'sanford-me',
+    cityLabel: 'Sanford, ME',
+    countyId: 'york-me',
+    color: '#38BDF8',
+    glow: 'rgba(56, 189, 248, 0.55)',
+    lon: -70.77,
+    lat: 43.44,
+    labelAlign: 'center',
+    labelOffsetX: 0,
+    labelOffsetY: 18,
+    hasSatellites: true,
+  },
+  {
+    id: 'fryeburg-me',
+    cityLabel: 'Fryeburg, ME',
+    countyId: 'oxford-me',
     color: '#F59E0B',
     glow: 'rgba(245, 158, 11, 0.55)',
-    lon: -70.76,
-    lat: 44.08,
+    lon: -70.95,
+    lat: 44.02,
+    labelAlign: 'center',
     labelOffsetX: 0,
-    labelOffsetY: -15,
+    labelOffsetY: -14,
+    hasSatellites: true,
   },
-  'androscoggin-me': {
-    id: 'androscoggin-me',
+  {
+    id: 'poland-me',
+    cityLabel: 'Poland, ME',
+    countyId: 'androscoggin-me',
     color: '#22D3EE',
     glow: 'rgba(34, 211, 238, 0.55)',
-    lon: -70.18,
-    lat: 44.09,
-    labelOffsetX: 4,
-    labelOffsetY: -15,
+    lon: -70.39,
+    lat: 44.06,
+    labelAlign: 'center',
+    labelOffsetX: 0,
+    labelOffsetY: -14,
+    hasSatellites: true,
   },
-  'strafford-nh': {
-    id: 'strafford-nh',
+  {
+    id: 'rochester-nh',
+    cityLabel: 'Rochester, NH',
+    countyId: 'strafford-nh',
     color: '#34D399',
     glow: 'rgba(52, 211, 153, 0.55)',
     lon: -70.98,
-    lat: 43.28,
-    labelOffsetX: -12,
-    labelOffsetY: -14,
+    lat: 43.3,
+    labelAlign: 'center',
+    labelOffsetX: -6,
+    labelOffsetY: 18,
+    hasSatellites: true,
   },
-  'rockingham-nh': {
-    id: 'rockingham-nh',
+  {
+    id: 'portsmouth-nh',
+    cityLabel: 'Portsmouth, NH',
+    countyId: 'rockingham-nh',
     color: '#2DD4BF',
     glow: 'rgba(45, 212, 191, 0.55)',
-    lon: -70.91,
-    lat: 42.98,
-    labelOffsetX: 0,
-    labelOffsetY: 19,
+    lon: -70.76,
+    lat: 43.07,
+    labelAlign: 'left',
+    labelOffsetX: 10,
+    labelOffsetY: 5,
+    hasSatellites: true,
   },
-  'carroll-nh': {
-    id: 'carroll-nh',
+  {
+    id: 'ossipee-nh',
+    cityLabel: 'Ossipee, NH',
+    countyId: 'carroll-nh',
     color: '#A78BFA',
     glow: 'rgba(167, 139, 250, 0.55)',
-    lon: -71.18,
-    lat: 43.76,
+    lon: -71.12,
+    lat: 43.69,
+    labelAlign: 'center',
     labelOffsetX: -4,
-    labelOffsetY: -15,
+    labelOffsetY: -14,
+    hasSatellites: true,
   },
+];
+
+const COUNTY_COLOR_MAP: Record<string, string> = {
+  'york-me': '#38BDF8',
+  'cumberland-me': '#60A5FA',
+  'oxford-me': '#F59E0B',
+  'androscoggin-me': '#22D3EE',
+  'strafford-nh': '#34D399',
+  'rockingham-nh': '#2DD4BF',
+  'carroll-nh': '#A78BFA',
+};
+
+const COUNTY_PRIMARY_CITY: Record<string, string> = {
+  'york-me': 'Sanford / Biddeford',
+  'cumberland-me': 'Portland / Brunswick',
+  'oxford-me': 'Fryeburg',
+  'androscoggin-me': 'Poland',
+  'strafford-nh': 'Rochester',
+  'rockingham-nh': 'Portsmouth',
+  'carroll-nh': 'Ossipee',
 };
 
 // Accurate geographic vector map underlay for Southern Maine & New Hampshire
@@ -250,12 +325,11 @@ const HIGHWAYS: Array<{ name: string; points: LonLat[] }> = [
   },
 ];
 
-// Subtle geographic city landmarks for map orientation (Portland is rendered as a primary glowing node)
+// Subtle secondary town reference markers (non-overlapping with main glowing city dots)
 const MAP_LANDMARKS: Array<{ label: string; lon: number; lat: number }> = [
-  { label: 'Biddeford', lon: -70.45, lat: 43.49 },
-  { label: 'Portsmouth', lon: -70.76, lat: 43.07 },
   { label: 'Dover', lon: -70.87, lat: 43.19 },
-  { label: 'Brunswick', lon: -69.96, lat: 43.91 },
+  { label: 'Kennebunk', lon: -70.54, lat: 43.38 },
+  { label: 'Windham', lon: -70.44, lat: 43.83 },
 ];
 
 function getCountyZipCount(county: CountyCoverage): number {
@@ -292,6 +366,7 @@ export function ServiceNetworkCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const [hoveredCountyId, setHoveredCountyId] = useState<string | null>(null);
+  const [hoveredCityLabel, setHoveredCityLabel] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
 
   const activeCountyId = hoveredCountyId ?? selectedCountyId;
@@ -301,7 +376,8 @@ export function ServiceNetworkCanvas({
       COVERAGE_COUNTIES.map((c) => ({
         county: c,
         zipCount: getCountyZipCount(c),
-        style: CLUSTER_LAYOUT[c.id],
+        color: COUNTY_COLOR_MAP[c.id] || '#38BDF8',
+        primaryCity: COUNTY_PRIMARY_CITY[c.id] || c.towns[0]?.town || c.county,
       })),
     []
   );
@@ -332,17 +408,18 @@ export function ServiceNetworkCanvas({
     let width = 640;
     let height = 360;
 
-    // Pre-build deterministic satellite angles per county
-    const satellites = countyStats.map(({ county }, cIdx) => {
-      const satCount = Math.min(county.towns.length, 7);
+    // Pre-build deterministic orbiting satellite dots around primary city hubs
+    const satellites = CITY_NODES.map((node, cIdx) => {
+      if (!node.hasSatellites) return [];
+      const satCount = 5;
       return Array.from({ length: satCount }, (_, sIdx) => {
         const angle = (sIdx / satCount) * Math.PI * 2 + cIdx * 0.7;
-        const dist = 20 + (sIdx % 3) * 8;
+        const dist = 17 + (sIdx % 3) * 6;
         return {
           angle,
           dist,
           phase: cIdx * 1.1 + sIdx * 0.65,
-          radius: sIdx % 2 === 0 ? 2.8 : 2.1,
+          radius: sIdx % 2 === 0 ? 2.5 : 1.9,
         };
       });
     });
@@ -534,36 +611,36 @@ export function ServiceNetworkCanvas({
       });
       ctx.setLineDash([]);
 
-      // 11. Live animated constellation spokes, pulses, and county clusters
-      countyStats.forEach(({ county, style }, cIdx) => {
-        const isHighlighted = activeCountyId === county.id;
+      // 11. Live animated constellation spokes, pulses, and covered town/city dots
+      CITY_NODES.forEach((node, cIdx) => {
+        const isHighlighted = activeCountyId === node.countyId;
         const isDimmed = activeCountyId !== null && !isHighlighted;
-        const base = project(style.lon, style.lat);
-        const floatX = Math.sin(t * 0.7 + cIdx) * 1.8;
-        const floatY = Math.cos(t * 0.6 + cIdx * 1.4) * 1.8;
+        const base = project(node.lon, node.lat);
+        const floatX = Math.sin(t * 0.7 + cIdx) * 1.5;
+        const floatY = Math.cos(t * 0.6 + cIdx * 1.4) * 1.5;
         const nodeX = base.x + floatX;
         const nodeY = base.y + floatY;
 
-        // Primary spoke from Hollis Center to County Cluster
+        // Primary spoke from Hollis Center to town/city node
         ctx.beginPath();
         ctx.moveTo(hub.x, hub.y);
         ctx.lineTo(nodeX, nodeY);
         ctx.strokeStyle = isHighlighted
-          ? style.color
+          ? node.color
           : isDimmed
             ? 'rgba(148, 163, 184, 0.16)'
-            : `${style.color}88`;
+            : `${node.color}88`;
         ctx.lineWidth = isHighlighted ? 2.4 : 1.35;
         ctx.stroke();
 
         // Travelling glowing route pulse along spoke
         if (!prefersReducedMotion && !isDimmed) {
-          const pulsePos = (t * 0.3 + cIdx * 0.17) % 1;
+          const pulsePos = (t * 0.3 + cIdx * 0.15) % 1;
           const px = hub.x + (nodeX - hub.x) * pulsePos;
           const py = hub.y + (nodeY - hub.y) * pulsePos;
           const pGrad = ctx.createRadialGradient(px, py, 0.5, px, py, 7);
           pGrad.addColorStop(0, '#FFFFFF');
-          pGrad.addColorStop(0.42, style.color);
+          pGrad.addColorStop(0.42, node.color);
           pGrad.addColorStop(1, 'transparent');
           ctx.fillStyle = pGrad;
           ctx.beginPath();
@@ -571,7 +648,7 @@ export function ServiceNetworkCanvas({
           ctx.fill();
         }
 
-        // Satellite municipality nodes orbiting each county cluster
+        // Orbiting surrounding-town dots around major city hubs
         const sats = satellites[cIdx];
         sats.forEach((sat) => {
           const sx = nodeX + Math.cos(sat.angle + t * 0.14) * sat.dist * zoom;
@@ -582,105 +659,44 @@ export function ServiceNetworkCanvas({
           ctx.lineTo(sx, sy);
           ctx.strokeStyle = isDimmed
             ? 'rgba(148, 163, 184, 0.08)'
-            : `${style.color}48`;
+            : `${node.color}48`;
           ctx.lineWidth = 0.85;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(sx, sy, sat.radius * (isHighlighted ? 1.25 : 1), 0, Math.PI * 2);
-          ctx.fillStyle = isDimmed ? 'rgba(148, 163, 184, 0.28)' : style.color;
+          ctx.fillStyle = isDimmed ? 'rgba(148, 163, 184, 0.28)' : node.color;
           ctx.fill();
         });
 
-        // County cluster halo
+        // City dot halo
         const haloRadius = isHighlighted ? 24 : 16;
         const halo = ctx.createRadialGradient(nodeX, nodeY, 2, nodeX, nodeY, haloRadius);
-        halo.addColorStop(0, isDimmed ? 'rgba(148,163,184,0.12)' : style.glow);
+        halo.addColorStop(0, isDimmed ? 'rgba(148,163,184,0.12)' : node.glow);
         halo.addColorStop(1, 'transparent');
         ctx.fillStyle = halo;
         ctx.beginPath();
         ctx.arc(nodeX, nodeY, haloRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // County cluster core dot
+        // City core dot
         ctx.beginPath();
         ctx.arc(nodeX, nodeY, isHighlighted ? 7.5 : 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = isDimmed ? '#475569' : style.color;
+        ctx.fillStyle = isDimmed ? '#475569' : node.color;
         ctx.fill();
         ctx.lineWidth = 1.6;
-        ctx.strokeStyle = isHighlighted ? '#FFFFFF' : 'rgba(255,255,255,0.7)';
+        ctx.strokeStyle = isHighlighted ? '#FFFFFF' : 'rgba(255,255,255,0.78)';
         ctx.stroke();
 
-        // Crisp county label with subtle dark outline for readability over map lines
-        const label = `${county.county.replace(' County', '')}, ${county.stateAbbr}`;
+        // Crisp town/city label with dark outline for readability over map lines
         ctx.font = `${isHighlighted ? '700' : '600'} 11px "Plus Jakarta Sans", sans-serif`;
-        ctx.textAlign = 'center';
+        ctx.textAlign = node.labelAlign;
         ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(2, 7, 17, 0.85)';
-        ctx.strokeText(label, nodeX + style.labelOffsetX, nodeY + style.labelOffsetY);
+        ctx.strokeStyle = 'rgba(2, 7, 17, 0.88)';
+        ctx.strokeText(node.cityLabel, nodeX + node.labelOffsetX, nodeY + node.labelOffsetY);
         ctx.fillStyle = isDimmed ? 'rgba(148, 163, 184, 0.45)' : '#F8FAFC';
-        ctx.fillText(label, nodeX + style.labelOffsetX, nodeY + style.labelOffsetY);
+        ctx.fillText(node.cityLabel, nodeX + node.labelOffsetX, nodeY + node.labelOffsetY);
       });
-
-      // 11b. Featured City Node: Portland, ME (direct glowing spoke from Hollis Center)
-      const portlandBase = project(PORTLAND_GEO[0], PORTLAND_GEO[1]);
-      const portlandHighlighted = activeCountyId === 'cumberland-me';
-      const portlandDimmed = activeCountyId !== null && !portlandHighlighted;
-      const pNodeX = portlandBase.x + Math.sin(t * 0.75 + 2.2) * 1.4;
-      const pNodeY = portlandBase.y + Math.cos(t * 0.65 + 2.2) * 1.4;
-
-      ctx.beginPath();
-      ctx.moveTo(hub.x, hub.y);
-      ctx.lineTo(pNodeX, pNodeY);
-      ctx.strokeStyle = portlandHighlighted
-        ? '#38BDF8'
-        : portlandDimmed
-          ? 'rgba(148, 163, 184, 0.16)'
-          : 'rgba(56, 189, 248, 0.68)';
-      ctx.lineWidth = portlandHighlighted ? 2.4 : 1.5;
-      ctx.stroke();
-
-      if (!prefersReducedMotion && !portlandDimmed) {
-        const pPulse = (t * 0.34 + 0.45) % 1;
-        const ppx = hub.x + (pNodeX - hub.x) * pPulse;
-        const ppy = hub.y + (pNodeY - hub.y) * pPulse;
-        const ppGrad = ctx.createRadialGradient(ppx, ppy, 0.5, ppx, ppy, 7);
-        ppGrad.addColorStop(0, '#FFFFFF');
-        ppGrad.addColorStop(0.42, '#38BDF8');
-        ppGrad.addColorStop(1, 'transparent');
-        ctx.fillStyle = ppGrad;
-        ctx.beginPath();
-        ctx.arc(ppx, ppy, 7, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      const pHaloRadius = portlandHighlighted ? 24 : 17;
-      const pHalo = ctx.createRadialGradient(pNodeX, pNodeY, 2, pNodeX, pNodeY, pHaloRadius);
-      pHalo.addColorStop(
-        0,
-        portlandDimmed ? 'rgba(148,163,184,0.12)' : 'rgba(56, 189, 248, 0.65)'
-      );
-      pHalo.addColorStop(1, 'transparent');
-      ctx.fillStyle = pHalo;
-      ctx.beginPath();
-      ctx.arc(pNodeX, pNodeY, pHaloRadius, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(pNodeX, pNodeY, portlandHighlighted ? 7.5 : 5.8, 0, Math.PI * 2);
-      ctx.fillStyle = portlandDimmed ? '#475569' : '#38BDF8';
-      ctx.fill();
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.stroke();
-
-      ctx.font = `${portlandHighlighted ? '700' : '600'} 11px "Plus Jakarta Sans", sans-serif`;
-      ctx.textAlign = 'left';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(2, 7, 17, 0.88)';
-      ctx.strokeText('Portland, ME', pNodeX + 10, pNodeY + 4);
-      ctx.fillStyle = portlandDimmed ? 'rgba(148, 163, 184, 0.45)' : '#FFFFFF';
-      ctx.fillText('Portland, ME', pNodeX + 10, pNodeY + 4);
 
       // 12. Central Home Base Hub: Hollis Center, ME (04042)
       const hubPulse = 1 + Math.sin(t * 2.2) * 0.14;
@@ -733,34 +749,38 @@ export function ServiceNetworkCanvas({
     const my = e.clientY - rect.top;
     const project = createMapProjector(rect.width, rect.height, zoom);
 
-    let closestId: string | null = null;
-    let minDist = 36;
+    let closestCountyId: string | null = null;
+    let closestCity: string | null = null;
+    let minDist = 34;
 
-    for (const { county, style } of countyStats) {
-      const pt = project(style.lon, style.lat);
+    for (const node of CITY_NODES) {
+      const pt = project(node.lon, node.lat);
       const dist = Math.hypot(mx - pt.x, my - pt.y);
       if (dist < minDist) {
         minDist = dist;
-        closestId = county.id;
+        closestCountyId = node.countyId;
+        closestCity = node.cityLabel;
       }
     }
 
-    // Also allow hovering/clicking the Portland, ME dot to select Cumberland County
-    const portlandPt = project(PORTLAND_GEO[0], PORTLAND_GEO[1]);
-    if (Math.hypot(mx - portlandPt.x, my - portlandPt.y) < minDist) {
-      closestId = 'cumberland-me';
+    // Also allow hovering/clicking Hollis Center hub to select York County
+    const hubPt = project(HUB_GEO[0], HUB_GEO[1]);
+    if (Math.hypot(mx - hubPt.x, my - hubPt.y) < minDist) {
+      closestCountyId = 'york-me';
+      closestCity = 'Hollis Center, ME';
     }
 
     if (isClick) {
-      if (closestId) {
-        onSelectCounty(closestId);
+      if (closestCountyId) {
+        onSelectCounty(closestCountyId);
       } else if (onJumpToZips) {
         onJumpToZips();
       } else {
         onSelectCounty(null);
       }
     } else {
-      setHoveredCountyId(closestId);
+      setHoveredCountyId(closestCountyId);
+      setHoveredCityLabel(closestCity);
     }
   };
 
@@ -777,7 +797,7 @@ export function ServiceNetworkCanvas({
               Southern Maine &amp; NH Live Dispatch Map
             </h3>
             <p className="text-xs text-slate-400 truncate">
-              Interactive 7-county coverage network overlaid on Southern ME &amp; Seacoast NH
+              Key covered cities &amp; towns overlaid on Southern ME &amp; Seacoast NH
             </p>
           </div>
         </div>
@@ -815,7 +835,7 @@ export function ServiceNetworkCanvas({
         </div>
       </div>
 
-      {/* Canvas & Floating Interactive County Legend */}
+      {/* Canvas & Floating Interactive City/Town Legend */}
       <div
         ref={wrapperRef}
         className="relative h-[340px] sm:h-[380px] w-full overflow-hidden"
@@ -823,27 +843,36 @@ export function ServiceNetworkCanvas({
         <canvas
           ref={canvasRef}
           onMouseMove={(e) => handleCanvasPointer(e, false)}
-          onMouseLeave={() => setHoveredCountyId(null)}
+          onMouseLeave={() => {
+            setHoveredCountyId(null);
+            setHoveredCityLabel(null);
+          }}
           onClick={(e) => handleCanvasPointer(e, true)}
           role="img"
-          aria-label="Animated interactive Southern Maine and New Hampshire map overlaid with live process serving coverage clusters across 7 counties centered on Hollis Center, 04042"
+          aria-label="Animated interactive Southern Maine and New Hampshire map showing covered cities and towns including Portland, Biddeford, Sanford, Brunswick, Fryeburg, Poland, Rochester, Portsmouth, and Ossipee centered on Hollis Center, 04042"
           className="w-full h-full block cursor-pointer"
         />
 
-        {/* Floating Meridian-style Cluster Legend Overlay (Desktop/Tablet) */}
-        <div className="hidden sm:flex flex-col gap-1 absolute top-3 left-3 bg-[#040B16]/85 backdrop-blur-md border border-sky-300/20 rounded-lg p-2.5 max-w-[168px]">
+        {/* Floating Meridian-style Key Towns Legend Overlay (Desktop/Tablet) */}
+        <div className="hidden sm:flex flex-col gap-1 absolute top-3 left-3 bg-[#040B16]/85 backdrop-blur-md border border-sky-300/20 rounded-lg p-2.5 max-w-[176px]">
           <p className="text-[10px] font-mono font-semibold text-slate-400 pb-1 border-b border-sky-300/15">
-            County Clusters
+            Key Cities &amp; Towns
           </p>
-          {countyStats.map(({ county, zipCount, style }) => {
+          {countyStats.map(({ county, zipCount, color, primaryCity }) => {
             const isSelected = selectedCountyId === county.id;
             return (
               <button
                 key={county.id}
                 type="button"
                 onClick={() => onSelectCounty(county.id)}
-                onMouseEnter={() => setHoveredCountyId(county.id)}
-                onMouseLeave={() => setHoveredCountyId(null)}
+                onMouseEnter={() => {
+                  setHoveredCountyId(county.id);
+                  setHoveredCityLabel(`${primaryCity}, ${county.stateAbbr}`);
+                }}
+                onMouseLeave={() => {
+                  setHoveredCountyId(null);
+                  setHoveredCityLabel(null);
+                }}
                 className={`flex items-center justify-between gap-2 px-1.5 py-1 rounded text-left text-[11px] font-mono transition-colors ${
                   isSelected
                     ? 'bg-sky-400/20 text-white'
@@ -853,10 +882,10 @@ export function ServiceNetworkCanvas({
                 <span className="inline-flex items-center gap-1.5 truncate">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
-                    style={{ backgroundColor: style.color }}
+                    style={{ backgroundColor: color }}
                     aria-hidden="true"
                   />
-                  <span className="truncate">{county.county.replace(' County', '')}</span>
+                  <span className="truncate">{primaryCity}</span>
                 </span>
                 <span className="text-slate-400 tabular-nums shrink-0">{zipCount}</span>
               </button>
@@ -870,22 +899,23 @@ export function ServiceNetworkCanvas({
             <div className="flex items-center gap-2 text-sky-100">
               <Crosshair
                 className="w-3.5 h-3.5 shrink-0"
-                style={{ color: activeCountyObj.style.color }}
+                style={{ color: activeCountyObj.color }}
                 aria-hidden="true"
               />
               <span>
                 <strong className="text-white">
-                  {activeCountyObj.county.county}, {activeCountyObj.county.stateAbbr}
+                  {hoveredCityLabel ??
+                    `${activeCountyObj.primaryCity}, ${activeCountyObj.county.stateAbbr}`}
                 </strong>{' '}
-                · {activeCountyObj.zipCount} ZIPs ·{' '}
+                · {activeCountyObj.zipCount} area ZIPs ·{' '}
                 {activeCountyObj.county.coverageType === 'full'
-                  ? 'Full County Flat Rate'
+                  ? 'Full Flat-Rate Zone'
                   : 'Selected Flat-Rate Zone'}
               </span>
             </div>
           ) : (
             <span className="text-slate-300 tabular-nums">
-              Zoom {Math.round(zoom * 100)}% · 7 counties · {totalZips} flat-rate ZIPs · Click map to view ZIP codes ↓
+              Zoom {Math.round(zoom * 100)}% · {totalZips} flat-rate ZIPs · Click any city or town to view ZIP codes ↓
             </span>
           )}
 
@@ -895,7 +925,7 @@ export function ServiceNetworkCanvas({
               onClick={() => (onResetSelection ? onResetSelection() : onSelectCounty(null))}
               className="text-[#DFC38C] hover:text-white underline underline-offset-2"
             >
-              Show all counties
+              Show all areas
             </button>
           ) : (
             onJumpToZips && (
