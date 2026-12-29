@@ -1,8 +1,8 @@
 import { CheckCircle2, Copy, Mail, RotateCcw } from 'lucide-react';
 import {
+  ALL_SERVICE_OPTIONS,
   BUSINESS_INFO,
-  SERVICE_TIERS,
-  type ServiceTier,
+  type ServiceOptionId,
 } from '../data/processServingData';
 
 export interface IntakeFormValues {
@@ -10,7 +10,7 @@ export interface IntakeFormValues {
   contactName: string;
   email: string;
   phone: string;
-  serviceTier: ServiceTier['id'];
+  serviceTier: ServiceOptionId;
   documentType: string;
   caseNumber: string;
   recipientName: string;
@@ -35,7 +35,8 @@ export interface SubmittedReceipt {
 
 export function buildPlainTextSummary(data: SubmittedReceipt): string {
   const tier =
-    SERVICE_TIERS.find((t) => t.id === data.values.serviceTier) ?? SERVICE_TIERS[0];
+    ALL_SERVICE_OPTIONS.find((t) => t.id === data.values.serviceTier) ??
+    ALL_SERVICE_OPTIONS[0];
 
   return [
     `PROCESS SERVING DOCUMENT SUBMISSION — ${data.referenceId}`,
@@ -86,10 +87,10 @@ export function SubmissionReceipt({
   onCopySummary,
   onReset,
 }: SubmissionReceiptProps) {
-  const selectedTier = SERVICE_TIERS.find((t) => t.id === receipt.values.serviceTier);
+  const selectedTier = ALL_SERVICE_OPTIONS.find((t) => t.id === receipt.values.serviceTier);
   const isDirect = receipt.deliveryMethod === 'direct';
   const mailtoHref = `mailto:${BUSINESS_INFO.email}?subject=${encodeURIComponent(
-    `Process Serving Request (${receipt.referenceId}) — ${receipt.values.recipientName} (${receipt.values.city}, ${receipt.values.state})`
+    `${selectedTier?.group === 'uidda' ? 'Maine UIDDA Subpoena Request' : 'Process Serving Request'} (${receipt.referenceId}) — ${receipt.values.recipientName} (${receipt.values.city}, ${receipt.values.state})`
   )}&body=${encodeURIComponent(buildPlainTextSummary(receipt))}`;
 
   return (

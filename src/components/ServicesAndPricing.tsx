@@ -6,13 +6,14 @@ import {
   EVERY_SERVICE_INCLUDES,
   SERVICE_TIERS,
   WHY_FIRMS_SWITCH,
+  type ServiceOptionId,
   type ServiceTier,
 } from '../data/processServingData';
 import { VerificationFlowGraphic } from './VerificationFlowGraphic';
 import { NetworkBackdrop } from './NetworkBackdrop';
 
 interface ServicesAndPricingProps {
-  selectedTier: ServiceTier['id'];
+  selectedTier: ServiceOptionId;
   onSelectTier: (tierId: ServiceTier['id']) => void;
 }
 

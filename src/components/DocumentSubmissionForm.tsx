@@ -11,11 +11,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  ALL_SERVICE_OPTIONS,
   BUSINESS_INFO,
   DOCUMENTS_SERVED,
   SERVICE_TIERS,
+  UIDDA_SERVICE_OPTIONS,
   lookupCoverage,
-  type ServiceTier,
+  type ServiceOptionId,
 } from '../data/processServingData';
 import {
   SubmissionReceipt,
@@ -25,8 +27,8 @@ import {
 } from './SubmissionReceipt';
 
 interface DocumentSubmissionFormProps {
-  selectedTier: ServiceTier['id'];
-  onChangeTier: (tierId: ServiceTier['id']) => void;
+  selectedTier: ServiceOptionId;
+  onChangeTier: (tierId: ServiceOptionId) => void;
   prefilledLocation: { zip: string; city: string; stateAbbr: 'ME' | 'NH' } | null;
   formOpenNonce: number;
   onOpenAssetModal: (asset: 'card' | 'flyer') => void;
@@ -208,8 +210,20 @@ export function DocumentSubmissionForm({
     };
   }, []);
 
+  const isUiddaSelected = values.serviceTier.startsWith('uidda-');
+
   useEffect(() => {
-    setValues((prev) => ({ ...prev, serviceTier: selectedTier }));
+    const isUidda = selectedTier.startsWith('uidda-');
+    setValues((prev) => ({
+      ...prev,
+      serviceTier: selectedTier,
+      documentType: isUidda
+        ? 'Out-of-State Subpoena Domestication (UIDDA)'
+        : prev.documentType === 'Out-of-State Subpoena Domestication (UIDDA)'
+          ? DOCUMENTS_SERVED[0]
+          : prev.documentType,
+      state: isUidda ? 'ME' : prev.state,
+    }));
   }, [selectedTier]);
 
   useEffect(() => {
@@ -233,13 +247,22 @@ export function DocumentSubmissionForm({
   }, [values.zipCode]);
 
   const activeTierObj =
-    SERVICE_TIERS.find((t) => t.id === values.serviceTier) ?? SERVICE_TIERS[0];
+    ALL_SERVICE_OPTIONS.find((t) => t.id === values.serviceTier) ?? ALL_SERVICE_OPTIONS[0];
 
   const updateField = <K extends keyof IntakeFormValues>(
     key: K,
     value: IntakeFormValues[K]
   ) => {
     const nextValues: IntakeFormValues = { ...values, [key]: value };
+
+    if (key === 'serviceTier' && typeof value === 'string') {
+      if (value.startsWith('uidda-')) {
+        nextValues.documentType = 'Out-of-State Subpoena Domestication (UIDDA)';
+        nextValues.state = 'ME';
+      } else if (nextValues.documentType === 'Out-of-State Subpoena Domestication (UIDDA)') {
+        nextValues.documentType = DOCUMENTS_SERVED[0];
+      }
+    }
 
     if (key === 'zipCode' && typeof value === 'string' && /^\d{5}$/.test(value)) {
       const lookup = lookupCoverage(value);
@@ -250,7 +273,7 @@ export function DocumentSubmissionForm({
     }
 
     setValues(nextValues);
-    if (key === 'serviceTier') onChangeTier(value as ServiceTier['id']);
+    if (key === 'serviceTier') onChangeTier(value as ServiceOptionId);
     if (hasAttemptedSubmit) {
       setErrors(validateForm(nextValues, files));
     } else if (errors[key]) {
@@ -296,9 +319,14 @@ export function DocumentSubmissionForm({
 
   const buildReceipt = (deliveryMethod: 'direct' | 'email'): SubmittedReceipt => {
     const zipResult = lookupCoverage(values.zipCode.trim());
-    const coverageNote = zipResult.found
-      ? `Confirmed inside flat-rate coverage area (${zipResult.matches[0].county}, ${zipResult.matches[0].stateAbbr} — No mileage fees)`
-      : `ZIP ${values.zipCode.trim()} is outside the standard 1 hr 30 min flat-rate zone — Christopher will confirm pricing before dispatch.`;
+    const isMaineZip = zipResult.found && zipResult.matches.some((m) => m.stateAbbr === 'ME');
+    const coverageNote = isUiddaSelected
+      ? isMaineZip
+        ? `Confirmed Maine UIDDA county (${zipResult.matches[0].county}, ME — Zero mileage fees)`
+        : `Note: Maine UIDDA applies to York, Cumberland, Androscoggin, and Oxford Counties, ME — Christopher will confirm jurisdiction and pricing before filing.`
+      : zipResult.found
+        ? `Confirmed inside flat-rate coverage area (${zipResult.matches[0].county}, ${zipResult.matches[0].stateAbbr} — No mileage fees)`
+        : `ZIP ${values.zipCode.trim()} is outside the standard 1 hr 30 min flat-rate zone — Christopher will confirm pricing before dispatch.`;
 
     return {
       referenceId: generateReferenceId(),
@@ -737,20 +765,36 @@ export function DocumentSubmissionForm({
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="sm:col-span-2">
-                      <FieldLabel htmlFor="field-serviceTier" label="Service Turnaround" required />
+                      <FieldLabel
+                        htmlFor="field-serviceTier"
+                        label="Service Option & Turnaround"
+                        required
+                      />
                       <select
                         id="field-serviceTier"
                         value={values.serviceTier}
                         onChange={(e) =>
-                          updateField('serviceTier', e.target.value as ServiceTier['id'])
+                          updateField('serviceTier', e.target.value as ServiceOptionId)
                         }
                         className={inputClass()}
                       >
-                        {SERVICE_TIERS.map((tier) => (
-                          <option key={tier.id} value={tier.id} className="bg-[#08162B] text-white">
-                            {tier.name} ({tier.turnaround}) — {tier.priceLabel}
-                          </option>
-                        ))}
+                        <optgroup label="Civil Process Serving" className="bg-[#08162B] text-slate-300">
+                          {SERVICE_TIERS.map((tier) => (
+                            <option key={tier.id} value={tier.id} className="bg-[#08162B] text-white">
+                              {tier.name} ({tier.turnaround}) — {tier.priceLabel}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup
+                          label="Maine Out-of-State Subpoena Domestication (UIDDA)"
+                          className="bg-[#08162B] text-slate-300"
+                        >
+                          {UIDDA_SERVICE_OPTIONS.map((opt) => (
+                            <option key={opt.id} value={opt.id} className="bg-[#08162B] text-white">
+                              {opt.name} ({opt.turnaround}) — {opt.priceLabel}
+                            </option>
+                          ))}
+                        </optgroup>
                       </select>
                     </div>
 
@@ -907,14 +951,25 @@ export function DocumentSubmissionForm({
 
                     {zipCoverageCheck && (
                       <div className="sm:col-span-12">
-                        {zipCoverageCheck.found ? (
+                        {isUiddaSelected &&
+                        (!zipCoverageCheck.found ||
+                          !zipCoverageCheck.matches.some((m) => m.stateAbbr === 'ME')) ? (
+                          <p className="text-xs font-medium text-amber-300 flex items-center gap-1.5">
+                            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>
+                              Maine UIDDA subpoena domestication applies to Maine witnesses in
+                              York, Cumberland, Androscoggin, and Oxford Counties, ME. For NH
+                              subpoenas or other counties, call {BUSINESS_INFO.phoneDisplay} or
+                              submit for a custom quote.
+                            </span>
+                          </p>
+                        ) : zipCoverageCheck.found ? (
                           <p className="text-xs font-medium text-emerald-300 flex items-center gap-1.5">
                             <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                             <span>
-                              Verified in flat-rate service area:{' '}
-                              {zipCoverageCheck.matches[0].town},{' '}
-                              {zipCoverageCheck.matches[0].stateAbbr} (
-                              {zipCoverageCheck.matches[0].county}) — Zero mileage fees.
+                              {isUiddaSelected
+                                ? `Verified Maine UIDDA coverage area: ${zipCoverageCheck.matches[0].town}, ME (${zipCoverageCheck.matches[0].county}) — Zero mileage fees.`
+                                : `Verified in flat-rate service area: ${zipCoverageCheck.matches[0].town}, ${zipCoverageCheck.matches[0].stateAbbr} (${zipCoverageCheck.matches[0].county}) — Zero mileage fees.`}
                             </span>
                           </p>
                         ) : (
@@ -1006,7 +1061,11 @@ export function DocumentSubmissionForm({
                   <div>
                     <FieldLabel
                       htmlFor="field-instructions"
-                      label="Field Notes, Access Codes, or Best Times"
+                      label={
+                        isUiddaSelected
+                          ? 'Counsel of Record Contact Info, Target Compliance Date & Field Notes'
+                          : 'Field Notes, Access Codes, or Best Times'
+                      }
                       optionalNote="(Optional)"
                     />
                     <textarea
@@ -1015,7 +1074,11 @@ export function DocumentSubmissionForm({
                       rows={3}
                       value={values.instructions}
                       onChange={(e) => updateField('instructions', e.target.value)}
-                      placeholder="Gate codes, vehicle description, known work schedule, or evasion history..."
+                      placeholder={
+                        isUiddaSelected
+                          ? 'Include full contact info for all counsel of record, target compliance date, NET 15 billing preference, or witness/custodian details...'
+                          : 'Gate codes, vehicle description, known work schedule, or evasion history...'
+                      }
                       className={inputClass()}
                     />
                   </div>

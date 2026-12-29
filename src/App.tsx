@@ -3,19 +3,20 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { LiveCoverageShowcase } from './components/LiveCoverageShowcase';
 import { ServicesAndPricing } from './components/ServicesAndPricing';
+import { SubpoenaDomesticationSection } from './components/SubpoenaDomesticationSection';
 import { CoverageSection } from './components/CoverageSection';
 import { FaqSection } from './components/FaqSection';
 import { ReviewsSection } from './components/ReviewsSection';
 import { DocumentSubmissionForm } from './components/DocumentSubmissionForm';
-import { Footer } from './components/Footer';
 import { AssetLightboxModal } from './components/AssetLightboxModal';
 import { AnalyticsDashboardModal } from './components/AnalyticsDashboardModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Footer } from './components/Footer';
 import { trackPageView } from './utils/analyticsTracker';
-import type { ServiceTier } from './data/processServingData';
+import type { ServiceOptionId, ServiceTier, UiddaOptionId } from './data/processServingData';
 
 export default function App() {
-  const [selectedTier, setSelectedTier] = useState<ServiceTier['id']>('standard');
+  const [selectedTier, setSelectedTier] = useState<ServiceOptionId>('standard');
   const [selectedCountyId, setSelectedCountyId] = useState<string | null>(null);
   const [prefilledLocation, setPrefilledLocation] = useState<{
     zip: string;
@@ -61,6 +62,11 @@ export default function App() {
     setFormOpenNonce((n) => n + 1);
   };
 
+  const handleSelectUiddaOption = (optionId: UiddaOptionId) => {
+    setSelectedTier(optionId);
+    setFormOpenNonce((n) => n + 1);
+  };
+
   const handleUseLocation = (zip: string, city: string, stateAbbr: 'ME' | 'NH') => {
     setPrefilledLocation({ zip, city, stateAbbr });
     setFormOpenNonce((n) => n + 1);
@@ -96,6 +102,11 @@ export default function App() {
           <ServicesAndPricing
             selectedTier={selectedTier}
             onSelectTier={handleSelectTierFromPricing}
+          />
+
+          <SubpoenaDomesticationSection
+            selectedOption={selectedTier}
+            onSelectUiddaOption={handleSelectUiddaOption}
           />
 
           <CoverageSection

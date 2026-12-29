@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   CheckCircle2,
@@ -8,6 +8,9 @@ import {
   ArrowUp,
   X,
   RotateCcw,
+  ChevronDown,
+  ChevronUp,
+  List,
 } from 'lucide-react';
 import {
   BUSINESS_INFO,
@@ -31,6 +34,8 @@ export function CoverageSection({
 }: CoverageSectionProps) {
   const [stateFilter, setStateFilter] = useState<StateFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
+  const [expandedCounties, setExpandedCounties] = useState<Record<string, boolean>>({});
 
   const lookupResult = useMemo(() => lookupCoverage(searchQuery), [searchQuery]);
 
@@ -38,6 +43,14 @@ export function CoverageSection({
     () => COVERAGE_COUNTIES.find((c) => c.id === selectedCountyId) ?? null,
     [selectedCountyId]
   );
+
+  // If the user selects a specific county from the live map above, automatically open the directory and expand that county
+  useEffect(() => {
+    if (selectedCountyId) {
+      setIsDirectoryOpen(true);
+      setExpandedCounties((prev) => ({ ...prev, [selectedCountyId]: true }));
+    }
+  }, [selectedCountyId]);
 
   const visibleCounties = useMemo(() => {
     if (selectedCountyId) {
@@ -50,6 +63,28 @@ export function CoverageSection({
   const handleSelectStateTab = (tabId: StateFilter) => {
     onSelectCounty(null);
     setStateFilter(tabId);
+  };
+
+  const toggleCountyCard = (countyId: string) => {
+    setExpandedCounties((prev) => ({
+      ...prev,
+      [countyId]: !prev[countyId],
+    }));
+  };
+
+  const allVisibleExpanded =
+    visibleCounties.length > 0 &&
+    visibleCounties.every((county) => Boolean(expandedCounties[county.id]));
+
+  const handleToggleAllCounties = () => {
+    const nextValue = !allVisibleExpanded;
+    setExpandedCounties((prev) => {
+      const updated = { ...prev };
+      visibleCounties.forEach((county) => {
+        updated[county.id] = nextValue;
+      });
+      return updated;
+    });
   };
 
   const handleApplyMatch = (zip: string, town: string, stateAbbr: 'ME' | 'NH') => {
@@ -79,7 +114,7 @@ export function CoverageSection({
               Covered Towns &amp; ZIP Codes Across Maine &amp; New Hampshire.
             </h2>
             <p className="mt-3 text-base text-slate-300 leading-relaxed">
-              Every town and ZIP code listed below qualifies for flat-rate pricing with zero
+              Every town and ZIP code covered below qualifies for flat-rate pricing with zero
               mileage charges, dispatched directly from Hollis Center, ME (04042).
             </p>
           </div>
@@ -105,7 +140,7 @@ export function CoverageSection({
         </div>
 
         {/* Interactive ZIP Code & Town Verification Bar */}
-        <div className="gloss-surface rounded-xl p-5 sm:p-7 mb-10">
+        <div className="gloss-surface rounded-xl p-5 sm:p-7 mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="max-w-lg">
               <label
@@ -217,124 +252,208 @@ export function CoverageSection({
           )}
         </div>
 
-        {/* Region Filter Tabs (Functional Filter Controls) */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4 mb-6">
-          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            <div
-              role="tablist"
-              aria-label="Filter coverage areas by state"
-              className="flex flex-wrap sm:inline-flex items-center gap-1.5 p-1.5 bg-[#061224]/90 border border-sky-300/20 rounded-xl w-full sm:w-auto"
-            >
-              {(
-                [
-                  { id: 'all', label: 'All Regions (7)' },
-                  { id: 'Maine', label: 'Maine (4)' },
-                  { id: 'New Hampshire', label: 'New Hampshire (3)' },
-                ] as const
-              ).map((tab) => {
-                const isActive = !selectedCountyId && stateFilter === tab.id;
-                return (
+        {/* Collapsible Directory Control Bar */}
+        <div className="gloss-surface rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-sky-500/15 border border-sky-400/25 flex items-center justify-center shrink-0">
+              <List className="w-5 h-5 text-sky-300" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-sm sm:text-base font-semibold text-white">
+                Complete County &amp; ZIP Code Directory
+              </p>
+              <p className="text-xs sm:text-sm text-slate-300">
+                7 covered counties across Southern Maine &amp; Seacoast NH — expand to browse
+                individual towns and ZIP codes.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={isDirectoryOpen}
+            aria-controls="zip-directory-panel"
+            onClick={() => setIsDirectoryOpen((prev) => !prev)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 text-sm font-semibold text-white gloss-btn-primary rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          >
+            <span>{isDirectoryOpen ? 'Hide ZIP Code Listings' : 'Show ZIP Code Listings'}</span>
+            {isDirectoryOpen ? (
+              <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        {/* Collapsible Full Directory Content */}
+        {isDirectoryOpen && (
+          <div id="zip-directory-panel" className="mt-6">
+            {/* Region Filter Tabs & Expand/Collapse All Controls */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4 mb-6">
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                <div
+                  role="tablist"
+                  aria-label="Filter coverage areas by state"
+                  className="flex flex-wrap sm:inline-flex items-center gap-1.5 p-1.5 bg-[#061224]/90 border border-sky-300/20 rounded-xl w-full sm:w-auto"
+                >
+                  {(
+                    [
+                      { id: 'all', label: 'All Regions (7)' },
+                      { id: 'Maine', label: 'Maine (4)' },
+                      { id: 'New Hampshire', label: 'New Hampshire (3)' },
+                    ] as const
+                  ).map((tab) => {
+                    const isActive = !selectedCountyId && stateFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => handleSelectStateTab(tab.id)}
+                        className={`flex-1 sm:flex-initial px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 whitespace-nowrap ${
+                          isActive
+                            ? 'gloss-btn-primary text-white'
+                            : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <span>{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedCountyObj && (
                   <button
-                    key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => handleSelectStateTab(tab.id)}
-                    className={`flex-1 sm:flex-initial px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-150 whitespace-nowrap ${
-                      isActive
-                        ? 'gloss-btn-primary text-white'
-                        : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
-                    }`}
+                    onClick={() => onSelectCounty(null)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-sky-100 gloss-btn-secondary rounded-lg whitespace-nowrap"
                   >
-                    <span>{tab.label}</span>
+                    <RotateCcw className="w-3.5 h-3.5 text-[#DFC38C]" aria-hidden="true" />
+                    <span>Showing {selectedCountyObj.county} · Show All 7</span>
                   </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleToggleAllCounties}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-sky-100 gloss-btn-secondary rounded-lg whitespace-nowrap"
+                >
+                  {allVisibleExpanded ? (
+                    <>
+                      <ChevronUp className="w-3.5 h-3.5 text-[#DFC38C]" aria-hidden="true" />
+                      <span>Collapse All Counties</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="w-3.5 h-3.5 text-[#DFC38C]" aria-hidden="true" />
+                      <span>Expand All Counties</span>
+                    </>
+                  )}
+                </button>
+                <p className="text-xs text-slate-300">
+                  Tap any county to expand, or tap a town to pre-fill its ZIP code.
+                </p>
+              </div>
+            </div>
+
+            {/* Counties Grid (Each County Collapsible) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-start">
+              {visibleCounties.map((county) => {
+                const isSingleView = visibleCounties.length === 1;
+                const isCountyOpen = Boolean(expandedCounties[county.id]);
+
+                return (
+                  <div
+                    key={county.id}
+                    className={`rounded-xl p-5 sm:p-6 flex flex-col ${
+                      selectedCountyId === county.id
+                        ? 'gloss-surface-featured'
+                        : 'gloss-surface'
+                    } ${isSingleView ? 'md:col-span-2' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isCountyOpen}
+                      aria-controls={`county-zips-${county.id}`}
+                      onClick={() => toggleCountyCard(county.id)}
+                      className="w-full text-left flex items-start justify-between gap-4 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 rounded-md"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[#DFC38C] mb-1.5">
+                          <span>{county.state}</span>
+                          <span aria-hidden="true" className="text-sky-400/40">·</span>
+                          <span>
+                            {county.coverageType === 'full'
+                              ? `Full County Coverage (${county.towns.length} towns)`
+                              : `${county.towns.length} Listed Municipalities`}
+                          </span>
+                        </div>
+                        <h3 className="font-serif text-xl font-bold text-white group-hover:text-sky-200 transition-colors">
+                          {county.county}, {county.state}
+                        </h3>
+                        <p className="mt-1 text-sm text-slate-300">{county.scopeNote}</p>
+                      </div>
+
+                      <span className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-500/10 border border-sky-400/25 rounded-lg shrink-0 mt-1 group-hover:bg-sky-500/20 transition-colors">
+                        <span>{isCountyOpen ? 'Hide' : 'ZIPs'}</span>
+                        {isCountyOpen ? (
+                          <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                      </span>
+                    </button>
+
+                    {isCountyOpen && (
+                      <div
+                        id={`county-zips-${county.id}`}
+                        className="mt-4 pt-4 border-t border-sky-300/15"
+                      >
+                        <div
+                          className={
+                            isSingleView
+                              ? 'grid grid-cols-1 md:grid-cols-2 md:gap-x-10'
+                              : 'divide-y divide-sky-300/10'
+                          }
+                        >
+                          {county.towns.map((entry) => (
+                            <button
+                              key={`${county.id}-${entry.town}`}
+                              type="button"
+                              onClick={() =>
+                                handleApplyMatch(entry.zips[0], entry.town, county.stateAbbr)
+                              }
+                              className={`w-full py-3 sm:py-2.5 flex items-baseline justify-between gap-3 text-left hover:bg-sky-400/10 px-2 -mx-2 rounded transition-colors group ${
+                                isSingleView ? 'border-b border-sky-300/10' : ''
+                              }`}
+                            >
+                              <span className="text-sm font-medium text-slate-100 group-hover:text-sky-200 min-w-0">
+                                {entry.town}
+                              </span>
+                              <span className="font-mono text-xs sm:text-sm text-sky-300/90 group-hover:text-sky-200 tabular-nums text-right shrink-0">
+                                {entry.zips.join(', ')}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {county.coverageType === 'full' && (
+                          <p className="mt-4 pt-3 border-t border-sky-300/10 text-xs text-slate-300">
+                            All other {county.county} towns and ZIP codes are also fully covered
+                            at the same flat rate—use the ZIP checker above to verify any address.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
-
-            {selectedCountyObj && (
-              <button
-                type="button"
-                onClick={() => onSelectCounty(null)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-sky-100 gloss-btn-secondary rounded-lg whitespace-nowrap"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-[#DFC38C]" aria-hidden="true" />
-                <span>Showing {selectedCountyObj.county} · Show All 7</span>
-              </button>
-            )}
           </div>
-
-          <p className="text-xs text-slate-300">
-            Tap any town row to pre-fill its ZIP code in the submission form.
-          </p>
-        </div>
-
-        {/* Counties Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-          {visibleCounties.map((county) => {
-            const isSingleView = visibleCounties.length === 1;
-            return (
-              <div
-                key={county.id}
-                className={`rounded-xl p-5 sm:p-7 flex flex-col ${
-                  selectedCountyId === county.id
-                    ? 'gloss-surface-featured'
-                    : 'gloss-surface'
-                } ${isSingleView ? 'md:col-span-2' : ''}`}
-              >
-                <div className="pb-4 border-b border-sky-300/15">
-                  <div className="flex items-center justify-between gap-3 text-xs font-semibold text-[#DFC38C] mb-1.5">
-                    <span>{county.state}</span>
-                    <span>
-                      {county.coverageType === 'full'
-                        ? 'Full County Coverage'
-                        : `${county.towns.length} Listed Municipalities`}
-                    </span>
-                  </div>
-                  <h3 className="font-serif text-xl font-bold text-white">
-                    {county.county}, {county.state}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-300">{county.scopeNote}</p>
-                </div>
-
-                <div
-                  className={
-                    isSingleView
-                      ? 'mt-4 grid grid-cols-1 md:grid-cols-2 md:gap-x-10'
-                      : 'mt-4 divide-y divide-sky-300/10'
-                  }
-                >
-                  {county.towns.map((entry) => (
-                    <button
-                      key={`${county.id}-${entry.town}`}
-                      type="button"
-                      onClick={() =>
-                        handleApplyMatch(entry.zips[0], entry.town, county.stateAbbr)
-                      }
-                      className={`w-full py-3 sm:py-2.5 flex items-baseline justify-between gap-3 text-left hover:bg-sky-400/10 px-2 -mx-2 rounded transition-colors group ${
-                        isSingleView ? 'border-b border-sky-300/10' : ''
-                      }`}
-                    >
-                      <span className="text-sm font-medium text-slate-100 group-hover:text-sky-200 min-w-0">
-                        {entry.town}
-                      </span>
-                      <span className="font-mono text-xs sm:text-sm text-sky-300/90 group-hover:text-sky-200 tabular-nums text-right shrink-0">
-                        {entry.zips.join(', ')}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-
-                {county.coverageType === 'full' && (
-                  <p className="mt-4 pt-3 border-t border-sky-300/10 text-xs text-slate-300">
-                    All other {county.county} towns and ZIP codes are also fully covered at the
-                    same flat rate—use the ZIP checker above to verify any address.
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        )}
       </div>
     </section>
   );

@@ -1,5 +1,15 @@
+export type ProcessTierId = 'standard' | 'rush' | 'same-day';
+
+export type UiddaOptionId =
+  | 'uidda-domestication'
+  | 'uidda-all-in-one'
+  | 'uidda-all-in-one-rush'
+  | 'uidda-all-in-one-same-day';
+
+export type ServiceOptionId = ProcessTierId | UiddaOptionId;
+
 export interface ServiceTier {
-  id: 'standard' | 'rush' | 'same-day';
+  id: ProcessTierId;
   name: string;
   price: number;
   priceLabel: string;
@@ -8,6 +18,14 @@ export interface ServiceTier {
   highlight?: string;
   description: string;
   deliverables: string[];
+}
+
+export interface IntakeServiceOption {
+  id: ServiceOptionId;
+  group: 'process-serving' | 'uidda';
+  name: string;
+  priceLabel: string;
+  turnaround: string;
 }
 
 export interface TownCoverage {
@@ -47,6 +65,7 @@ export interface ClientReview {
 export const NAV_LINKS = [
   { label: 'Services', footerLabel: 'Services & Proof', href: '#services' },
   { label: 'Turnaround', footerLabel: 'Turnaround & Flat Rates', href: '#turnaround' },
+  { label: 'UIDDA', footerLabel: 'Subpoena Domestication (UIDDA)', href: '#uidda' },
   { label: 'Coverage', footerLabel: 'Maine & NH Coverage', href: '#coverage' },
   { label: 'FAQ', footerLabel: 'FAQ', href: '#faq' },
   { label: 'Reviews', footerLabel: 'Client Reviews', href: '#reviews' },
@@ -123,6 +142,7 @@ export const WHY_FIRMS_SWITCH = [
 export const DOCUMENTS_SERVED = [
   'Summons & Complaints',
   'Civil & Trial Subpoenas',
+  'Out-of-State Subpoena Domestication (UIDDA)',
   'Eviction & Forcible Entry / Detainer Notices',
   'Divorce, Custody & Family Law Filings',
   'Small Claims & Debt Collection Papers',
@@ -181,6 +201,48 @@ export const SERVICE_TIERS: ServiceTier[] = [
       'Notarization coordinated if required',
     ],
   },
+];
+
+export const UIDDA_SERVICE_OPTIONS: IntakeServiceOption[] = [
+  {
+    id: 'uidda-domestication',
+    group: 'uidda',
+    name: 'UIDDA Domestication Only',
+    priceLabel: '$175 Flat',
+    turnaround: '1–3 Bus. Days Clerk Filing & Issuance after signed CV-267',
+  },
+  {
+    id: 'uidda-all-in-one',
+    group: 'uidda',
+    name: 'UIDDA All-in-One: Domesticate & Serve',
+    priceLabel: '$250 Flat (Save $25)',
+    turnaround: '1–3 Bus. Days Filing + Standard Service (first attempt within 5 days)',
+  },
+  {
+    id: 'uidda-all-in-one-rush',
+    group: 'uidda',
+    name: 'UIDDA All-in-One + Rush Service',
+    priceLabel: '$300 Total',
+    turnaround: '1–3 Bus. Days Filing + 24–48 Hr Rush Service upon issuance',
+  },
+  {
+    id: 'uidda-all-in-one-same-day',
+    group: 'uidda',
+    name: 'UIDDA All-in-One + Same-Day Service',
+    priceLabel: '$350 Total',
+    turnaround: '1–3 Bus. Days Filing + Same-Day Service upon issuance',
+  },
+];
+
+export const ALL_SERVICE_OPTIONS: IntakeServiceOption[] = [
+  ...SERVICE_TIERS.map((tier) => ({
+    id: tier.id as ServiceOptionId,
+    group: 'process-serving' as const,
+    name: tier.name,
+    priceLabel: tier.priceLabel,
+    turnaround: tier.turnaround,
+  })),
+  ...UIDDA_SERVICE_OPTIONS,
 ];
 
 // Full-county lookup dictionaries for York County & Cumberland County, Maine
